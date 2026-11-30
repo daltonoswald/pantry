@@ -1,3 +1,5 @@
+import { API_URL } from '../utils/api';
+
 const capFirst = (item) => {
     return item.charAt(0).toUpperCase() + item.slice(1)
 }
@@ -8,7 +10,7 @@ const handleDeleteFromPantry = async (id) => {
     }
     try {
         const token = localStorage.getItem('pantryAuthToken');
-        const response = await fetch(`${import.meta.env.VITE_API_URL}/pantry/delete-from-pantry`, {
+        const response = await fetch(`${API_URL}/pantry/delete-from-pantry`, {
             method: 'POST',
             headers: {
                 "Content-Type": "application/json",
@@ -33,7 +35,7 @@ const handleDeleteRecipe = async (id) => {
     }
     try {
         const token = localStorage.getItem('pantryAuthToken');
-        const response = await fetch(`${import.meta.env.VITE_API_URL}/recipe/delete/${id}`, {
+        const response = await fetch(`${API_URL}/recipe/delete/${id}`, {
             method: 'POST',
             headers: {
                 "Content-Type": "application/json",
@@ -55,7 +57,7 @@ const updateProfile = async (editData) => {
     const token = localStorage.getItem('pantryAuthToken');
 
     try {
-        const response = await fetch(`${import.meta.env.VITE_API_URL}/user/edit-profile`, {
+        const response = await fetch(`${API_URL}/user/edit-profile`, {
             method: 'PUT',
             headers: {
                 'Content-Type': 'application/json',
@@ -84,7 +86,7 @@ const favoriteRecipe = async (recipeToFavorite) => {
     const token = localStorage.getItem('pantryAuthToken');
 
     try {
-        const response = await fetch(`${import.meta.env.VITE_API_URL}/recipe/favorite/${recipeToFavorite}`, {
+        const response = await fetch(`${API_URL}/recipe/favorite/${recipeToFavorite}`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -112,7 +114,7 @@ const unfavoriteRecipe = async (recipeToUnfavorite) => {
     const token = localStorage.getItem('pantryAuthToken');
 
     try {
-        const response = await fetch(`${import.meta.env.VITE_API_URL}/recipe/unfavorite/${recipeToUnfavorite}`, {
+        const response = await fetch(`${API_URL}/recipe/unfavorite/${recipeToUnfavorite}`, {
             method: 'DELETE',
             headers: {
                 'Content-Type': 'application/json',
@@ -140,7 +142,7 @@ const toggleFavoriteRecipe = async (recipeId) => {
     const token = localStorage.getItem('pantryAuthToken');
 
     try {
-        const response = await fetch(`${import.meta.env.VITE_API_URL}/recipe/toggle-favorite/${recipeId}`, {
+        const response = await fetch(`${API_URL}/recipe/toggle-favorite/${recipeId}`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -169,7 +171,7 @@ const toggleFavoriteRecipe = async (recipeId) => {
 const getRecipesByPantry = async (limit = 5, minMatch = 0) => {
     const token = localStorage.getItem('pantryAuthToken');
     try {
-        const response = await fetch(`${import.meta.env.VITE_API_URL}/recipe/by-pantry?limit=${limit}&minMatch=${minMatch}`, {
+        const response = await fetch(`${API_URL}/recipe/by-pantry?limit=${limit}&minMatch=${minMatch}`, {
             method: 'GET',
             headers: {
                 'Content-Type': 'application/json',

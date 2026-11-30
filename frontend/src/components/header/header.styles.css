@@ -64,7 +64,7 @@
 }
 
 .pantry-nav-search {
-    background-color: rgb(236 224 215);
+    background-color: var(--border-warm);
     padding: 0.5rem 1rem;
     border-radius: 0.375rem;
     display: flex;
@@ -80,7 +80,7 @@
 }
 
 .pantry-nav-search:focus-within {
-    box-shadow: 0 0 0 2px rgb(160 63 40 / 0.2);
+    box-shadow: 0 0 0 2px var(--primary-ring);
 }
 
 .nav-dropdown-container {
@@ -130,14 +130,11 @@
     color: var(--neutral);
 }
 
-.nav-dropdown-menu li:hover {
-    background-color: rgba(240, 229, 219, 0.95);
-    cursor: pointer;
-}
-
 .nav-dropdown-menu li:hover a,
 .nav-dropdown-menu li:hover {
     color: var(--primary);
+    background-color: rgba(240, 229, 219, 0.95);
+    cursor: pointer;
 }
 
 .new-pantry-item-modal {

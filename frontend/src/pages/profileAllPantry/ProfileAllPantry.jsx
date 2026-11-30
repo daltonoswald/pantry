@@ -5,6 +5,8 @@ import { useAuth } from '../../context/AuthContext';
 import { useEffect, useState, useRef } from 'react';
 import './profileAllPantry.styles.css';
 import PantryItemCard from './PantryItemCard';
+import { API_URL } from '../../utils/api.js';
+import IsLoadingPage from '../../components/modals/IsLoadingPage.jsx';
 
 const PAGE_SIZE = 16;
 
@@ -47,7 +49,7 @@ export default function ProfileAllPantry() {
             }
 
             try {
-                const response = await fetch(`${import.meta.env.VITE_API_URL}/pantry/by-user/${encodeURIComponent(username)}?page=${page}&limit=${PAGE_SIZE}`, {
+                const response = await fetch(`${API_URL}/pantry/by-user/${encodeURIComponent(username)}?page=${page}&limit=${PAGE_SIZE}`, {
                     headers: token ? { Authorization: `Bearer ${token}` } : {},
                     signal: controller.signal,
                 });
@@ -80,14 +82,14 @@ export default function ProfileAllPantry() {
     const displayName = data?.user.username ?? username;
     const title = `${displayName}'s pantry${(page > 1 ? ` (page ${page})` : '')}`;
 
-    return (
+    if (isLoading) return (
+        <IsLoadingPage />
+    )
+
+    if (!isLoading) return (
         <div className='app'>
             <PageTitle title={title} />
             <Header />
-
-            {isLoading && (
-                <div className='spinner-container'><div className='loading-spinner'></div></div>
-            )}
 
             {!isLoading && error && (
                 <div className='profile-pantry-error'>

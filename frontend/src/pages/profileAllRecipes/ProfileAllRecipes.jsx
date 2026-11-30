@@ -4,7 +4,9 @@ import MediumRecipeCard from '../../components/recipe-cards/MediumRecipeCard';
 import { useParams, Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useEffect, useState } from 'react';
+import { API_URL } from '../../utils/api.js';
 import './profileAllRecipes.styles.css';
+import IsLoadingPage from '../../components/modals/IsLoadingPage.jsx';
 
 const PAGE_SIZE = 8;
 
@@ -28,7 +30,7 @@ export default function ProfileAllRecipes() {
             setData(null);
 
             try {
-                const response = await fetch(`${import.meta.env.VITE_API_URL}/recipe/by-user/${encodeURIComponent(username)}?page=${page}&limit=${PAGE_SIZE}`, {
+                const response = await fetch(`${API_URL}/recipe/by-user/${encodeURIComponent(username)}?page=${page}&limit=${PAGE_SIZE}`, {
                     headers: token ? { Authorization: `Bearer ${token}` } : {},
                     signal: controller.signal,
                 });
@@ -58,14 +60,14 @@ export default function ProfileAllRecipes() {
     const displayName = data?.user.username ?? username;
     const title = `${displayName}'s recipes${page > 1 ? ` (page ${page})` : ''}`;
 
-    return (
+    if (isLoading) return (
+        <IsLoadingPage />
+    )
+
+    if (!isLoading) return (
         <div className='app'>
             <PageTitle title={title} />
             <Header />
-
-            {isLoading && (
-                <div className='spinner-container'><div className='loading-spinner'></div></div>
-            )}
 
             {!isLoading && error && (
                 <div className='all-recipes-error'>

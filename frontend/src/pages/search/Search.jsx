@@ -10,6 +10,8 @@ import { BiSlider } from 'react-icons/bi';
 import MediumRecipeCard from '../../components/recipe-cards/MediumRecipeCard';
 import { useAuth } from '../../context/AuthContext';
 import PageTitle from '../../components/PageTitle';
+import { API_URL } from '../../utils/api.js';
+import IsLoadingPage from '../../components/modals/IsLoadingPage.jsx';
 
 export default function Search() {
     const navigate = useNavigate();
@@ -34,7 +36,7 @@ export default function Search() {
 
         const runSearch = async () => {
             try {
-                const response = await fetch(`${import.meta.env.VITE_API_URL}/search?query=${encodeURIComponent(searchQuery)}&type=${searchType}`, {
+                const response = await fetch(`${API_URL}/search?query=${encodeURIComponent(searchQuery)}&type=${searchType}`, {
                     method: "POST",
                     headers: {
                         "Content-Type": "application/json",
@@ -56,7 +58,11 @@ export default function Search() {
 
         runSearch();
         return () => controller.abort();
-    }, [searchQuery, searchType, token])
+    }, [searchQuery, searchType, token]);
+
+    if (isLoading) return (
+        <IsLoadingPage />
+    )
 
     if (!isLoading) return (
         <div className='app'>

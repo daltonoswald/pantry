@@ -23,12 +23,6 @@
     margin-top: 4vh;
 }
 
-.profile-pantry-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 1rem;
-}
-
 .pantry-item {
     display: flex;
     justify-content: space-between;
@@ -49,15 +43,14 @@
     background: none;
     border: none;
     cursor: pointer;
-    color: #A03F28;
+    color: var(--primary-hover);
 }
 
 .pantry-item-remove:hover {
     color: var(--primary-dark);
 }
 
-.pantry-item-add,
-.pantry-item-in-pantry {
+.pantry-item-add {
     display: flex;
     align-items: center;
     background: none;
@@ -67,7 +60,7 @@
 
 .pantry-item-add {
     cursor: pointer;
-    color: #53643A;
+    color: var(--secondary-hover);
 }
 
 .pantry-item-add:hover {

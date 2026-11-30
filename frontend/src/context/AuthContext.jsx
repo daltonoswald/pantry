@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { API_URL } from '../utils/api';
 const AuthContext = createContext(null);
 const TOKEN_KEY = 'pantryAuthToken';
 const USERNAME_KEY = 'pantryUsername';
@@ -33,7 +34,7 @@ export function AuthProvider({ children }) {
             return;
         }
         try {
-            const response = await fetch(`${import.meta.env.VITE_API_URL}/user/stats`, {
+            const response = await fetch(`${API_URL}/user/stats`, {
                 headers: {
                     Authorization: `Bearer ${activeToken}`
                 },

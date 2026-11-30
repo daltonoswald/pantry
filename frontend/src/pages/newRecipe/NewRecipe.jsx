@@ -8,6 +8,7 @@ import './newRecipe.css'
 import { useToast } from '../../components/toast/ToastContext';
 import { useAuth } from '../../context/AuthContext';
 import PageTitle from '../../components/PageTitle';
+import { API_URL } from '../../utils/api.js';
 
 export default function NewRecipe() {
     const navigate = useNavigate();
@@ -96,10 +97,9 @@ export default function NewRecipe() {
             steps: steps,
             tags: tagList
         }
-        // const url = `http://localhost:3000/recipe/new-recipe`;
         try {
             // console.log(recipeData.imageUrl);
-            const response = await fetch(`${import.meta.env.VITE_API_URL}/recipe/new-recipe`, {
+            const response = await fetch(`${API_URL}/recipe/new-recipe`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",

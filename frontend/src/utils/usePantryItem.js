@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../components/toast/ToastContext';
 import useLoginRedirect from './useLoginRedirect';
+import { API_URL } from '../utils/api.js';
 
 export default function usePantryItem(name, initialInPantry = false) {
     const { token, isLoggedIn, refreshUser } = useAuth();
@@ -28,7 +29,7 @@ export default function usePantryItem(name, initialInPantry = false) {
         setIsPending(true);
 
         try {
-            const response = await fetch(`${import.meta.env.VITE_API_URL}/pantry/${endpoint}`, {
+            const response = await fetch(`${API_URL}/pantry/${endpoint}`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

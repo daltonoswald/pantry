@@ -10,6 +10,8 @@ import { LuChefHat } from 'react-icons/lu';
 import './profile.styles.css'
 import { useAuth } from '../../context/AuthContext';
 import PageTitle from '../../components/PageTitle';
+import { API_URL } from '../../utils/api.js';
+import IsLoadingPage from '../../components/modals/IsLoadingPage.jsx';
 
 
 export default function Profile() {
@@ -32,7 +34,7 @@ export default function Profile() {
                 userToFind: params.username
             }
             try {
-                const response = await fetch(`${import.meta.env.VITE_API_URL}/user/profile/${params.username}`, {
+                const response = await fetch(`${API_URL}/user/profile/${params.username}`, {
                     method: 'POST',
                     headers: {
                         "Content-Type": "application/json",
@@ -76,7 +78,7 @@ export default function Profile() {
             userToFollow: profileData.username
         }
         try {
-            const response = await fetch(`${import.meta.env.VITE_API_URL}/user/follow-user`, {
+            const response = await fetch(`${API_URL}/user/follow-user`, {
                 method: 'POST',
                 headers: {
                     "Content-Type": "application/json",
@@ -105,7 +107,7 @@ export default function Profile() {
             userToFollow: profileData.username
         }
         try {
-            const response = await fetch(`${import.meta.env.VITE_API_URL}/user/unfollow-user`, {
+            const response = await fetch(`${API_URL}/user/unfollow-user`, {
                 method: 'DELETE',
                 headers: {
                     "Content-Type": "application/json",
@@ -134,12 +136,7 @@ export default function Profile() {
     }
 
     if (isLoading) return (
-        <div className='app'>
-            <Header />
-          <div className='spinner-container'>
-            <div className='loading-spinner'></div>
-          </div>
-        </div>
+        <IsLoadingPage />
       )
 
     if (!isLoading && message) {

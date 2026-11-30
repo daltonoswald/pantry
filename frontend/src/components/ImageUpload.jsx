@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { API_URL } from '../utils/api';
 
 export default function ImageUpload({ onUpload }) {
     const [preview, setPreview] = useState(null);
@@ -20,7 +21,7 @@ export default function ImageUpload({ onUpload }) {
         console.log(Object.fromEntries(formData));
 
         try {
-            const response = await fetch(`${import.meta.env.VITE_API_URL}/recipe/upload-image`, {
+            const response = await fetch(`${API_URL}/recipe/upload-image`, {
                 method: 'POST',
                 headers: {
                     Authorization: `Bearer ${token}`

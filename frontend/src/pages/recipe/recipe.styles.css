@@ -254,7 +254,7 @@
 }
 
 .cancel-delete-button {
-    background-color: rgb(236 224 215);
+    background-color: var(--border-warm);
     color: var(--black-subtle);
 }
 

@@ -6,6 +6,7 @@ import './login-signup.css'
 import { useToast } from '../../components/toast/ToastContext';
 import { useAuth } from '../../context/AuthContext';
 import PageTitle from '../../components/PageTitle';
+import { API_URL } from '../../utils/api.js';
 
 export default function Login() {
     const navigate = useNavigate();
@@ -20,13 +21,12 @@ export default function Login() {
 
     const handleSubmit = async (event) => {
         event.preventDefault();
-        // const url = `http://localhost:3000/user/log-in`
         const loginData = {
             username: event.target.username.value,
             password: event.target.password.value
         }
         try {
-            const response = await fetch(`${import.meta.env.VITE_API_URL}/user/log-in`, {
+            const response = await fetch(`${API_URL}/user/log-in`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",

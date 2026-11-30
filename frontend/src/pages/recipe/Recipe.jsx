@@ -12,6 +12,8 @@ import ConfirmDelete from '../../components/modals/ConfirmDelete';
 import { useToast } from '../../components/toast/ToastContext';
 import { useAuth } from '../../context/AuthContext';
 import PageTitle from '../../components/PageTitle';
+import { API_URL } from '../../utils/api.js';
+import IsLoadingPage from '../../components/modals/IsLoadingPage.jsx';
 
 export default function Recipe() {
     const navigate = useNavigate();
@@ -30,7 +32,7 @@ export default function Recipe() {
                 recipeToFind: params.recipeId,
             }
             try {
-                const response = await fetch(`${import.meta.env.VITE_API_URL}/recipe/${params.recipeId}`, {
+                const response = await fetch(`${API_URL}/recipe/${params.recipeId}`, {
                     method: "POST",
                     headers: {
                         "Content-Type": "application/json",
@@ -70,17 +72,9 @@ export default function Recipe() {
         e.currentTarget.classList.toggle('step-completed');
     }
 
-    if (isLoading) {
-        return (
-            <div className='app'>
-                <PageTitle title='Recipe' />
-                <Header />
-                <div className='spinner-container'>
-                    <div className='loading-spinner'></div>
-                </div>
-            </div>
-        )
-    }
+    if (isLoading) return (
+        <IsLoadingPage />
+    )
 
     if (!recipeData) {
         return (

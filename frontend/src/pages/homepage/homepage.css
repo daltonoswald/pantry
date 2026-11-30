@@ -90,7 +90,7 @@
 }
 
 .homepage-auth-container-tl {
-    background-color: rgb(118 136 91 / 30%);
+    background-color: var(--secondary-subtle);
     border-bottom-right-radius: 9999px;
     width: 4rem;
     height: 4rem;
@@ -100,7 +100,7 @@
 }
 
 .homepage-auth-container-br {
-    background-color: rgb(118 136 91 / 30%);
+    background-color: var(--secondary-subtle);
     border-top-left-radius: 9999px;
     width: 8rem;
     height: 8rem;
