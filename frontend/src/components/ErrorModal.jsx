@@ -5,18 +5,12 @@ export default function ErrorModal({ error }) {
     const { logout } = useAuth();
     const navigate = useNavigate();
 
-    console.log(error)
+    console.log(error);
 
-    // const formattedError = JSON.parse(error);
-
-    // return (
-    //     <Container>
-    //         <Alert className='' variant={'danger'}>
-    //             {/* <p>Error Status {formattedError.error.status}: {formattedError.error.message}</p> */}
-    //             <p>Error Message: {error.text}</p>
-    //             <p>If this error persists and looks incorrect please contact the site owner</p>
-    //             <Link to='/' onClick={logout}>Logout and try again.</Link>
-    //         </Alert>
-    //     </Container>
-    // )
+    return (
+        <>
+            <h1>Error</h1>
+            <p>{error}</p>
+        </>
+    );
 }

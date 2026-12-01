@@ -1,7 +1,7 @@
 import { createBrowserRouter, RouterProvider, Outlet } from 'react-router-dom';
-import ScrollToTop from './utils/ScrollToTop'
+import ScrollToTop from './utils/ScrollToTop';
 import Homepage from './pages/homepage/Homepage';
-import Error from './pages/Error';
+import Error from './pages/error/Error';
 import Login from './pages/login-signup/Login';
 import Signup from './pages/login-signup/Signup';
 import Profile from './pages/profile/Profile';
@@ -19,7 +19,7 @@ function Root() {
             <ScrollToTop />
             <Outlet />
         </>
-    )
+    );
 }
 
 const router = createBrowserRouter([
@@ -31,22 +31,23 @@ const router = createBrowserRouter([
             { path: '/login', element: <Login /> },
             { path: '/sign-up', element: <Signup /> },
             { path: '/user/:username', element: <Profile /> },
-            { path: '/user/:username/all-recipes', element: <ProfileAllRecipes />},
-            { path: '/user/:username/pantry', element: <ProfileAllPantry />},
+            { path: '/user/:username/all-recipes', element: <ProfileAllRecipes /> },
+            { path: '/user/:username/pantry', element: <ProfileAllPantry /> },
             { path: '/recipe/:recipeId', element: <Recipe /> },
             { path: '/new-recipe', element: <NewRecipe /> },
             { path: '/search', element: <Search /> },
-        ]
-    }
-])
+
+            { path: '*', element: <Error /> },
+        ],
+    },
+]);
 
 export default function Router() {
-
     return (
         <AuthProvider>
             <ToastProvider>
                 <RouterProvider router={router} />
             </ToastProvider>
         </AuthProvider>
-    )
+    );
 }

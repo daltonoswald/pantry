@@ -336,7 +336,7 @@ textarea {
 }
 
 .submit-button:hover {
-    background-color: var(--primary-opaque);
+    background-color: var(--primary-hover);
 }
 
 .pagination {

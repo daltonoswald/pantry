@@ -4,7 +4,7 @@ import PageTitle from '../PageTitle';
 export default function IsLoadingPage() {
     return (
         <div className="app">
-            <PageTitle title="Loading... | Pantry" />
+            <PageTitle title="Loading..." />
             <Header />
             <div className="spinner-container">
                 <div className="loading-spinner"></div>

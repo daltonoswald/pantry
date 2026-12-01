@@ -1,0 +1,25 @@
+.error-page-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: var(--page-padding);
+}
+
+.error-page-button {
+    background-color: var(--primary);
+    color: white;
+    font-weight: 700;
+    font-size: 1.125rem;
+    line-height: 1.125rem;
+    padding-top: 1.125rem;
+    padding-bottom: 1.125rem;
+    border-radius: 9999px;
+    border: 0;
+    width: 25%;
+    margin: 2rem;
+}
+
+.error-page-button:hover {
+    cursor: pointer;
+    background-color: var(--primary-hover);
+}

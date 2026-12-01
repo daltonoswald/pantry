@@ -9,15 +9,11 @@ export async function apiGet(path, { token, signal } = {}) {
             : {},
         signal,
     });
-    if (!response.ok)
-        throw new Error(`Request to ${path} failed (${response.status})`);
+    if (!response.ok) throw new Error(`Request to ${path} failed (${response.status})`);
     return response.json();
 }
 
-export async function apiFetch(
-    path,
-    { method = 'GET', token, body, signal } = {}
-) {
+export async function apiFetch(path, { method = 'GET', token, body, signal } = {}) {
     const response = await fetch(`${API_URL}${path}`, {
         method,
         headers: {
@@ -25,6 +21,7 @@ export async function apiFetch(
             ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
         body: body ? JSON.stringify(body) : undefined,
+        mode: 'cors',
         signal,
     });
     const data = await response.json().catch(() => ({}));

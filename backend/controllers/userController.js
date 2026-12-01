@@ -6,102 +6,81 @@ const bcryptjs = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { authorize } = require('passport');
 
-
 exports.log_in = asyncHandler(async (req, res, next) => {
     const user = await prisma.user.findFirst({
         where: {
             username: {
                 equals: req.body.username,
-                mode: 'insensitive'
-            }
-        }
+                mode: 'insensitive',
+            },
+        },
     });
     if (!user) {
         return res.status(404).json({ message: 'Username not found, Username may be case-sensitive.' });
     }
     try {
         bcryptjs.compare(req.body.password, user.password, (err, isMatch) => {
-            if (err) return next(err);
-            // const options = {};
-            // options.expiresIn = '7d';
-            // const token = jwt.sign({ user }, process.env.TOKEN_KEY || TOKEN_KEY, options);
-            // if (!isMatch) {
-            //     res.status(404).json({ message: "Incorrect username or password." });
-            // } else {
-            //     res.json({ message: 'User logged in sucessfully', token, user });
-            // }
             if (!isMatch) {
-                res.status(404).json({ message: "Incorrect username or password." });
+                return res.status(404).json({ message: 'Incorrect username or password.' });
             }
 
             const publicUser = { id: user.id, username: user.username };
             const token = jwt.sign({ user: publicUser }, process.env.TOKEN_KEY || TOKEN_KEY, { expiresIn: '7d' });
-            res.json({ message: 'User logged in sucessfully', token, user: publicUser });
-        })
+            res.json({
+                message: 'User logged in sucessfully',
+                token,
+                user: publicUser,
+            });
+        });
     } catch (error) {
         return res.status(500).json({ message: 'Internal Server Error.' });
     }
-})
+});
 
 exports.sign_up = [
-    body('name', 'Name must not be empty.')
-        .trim()
-        .isLength({ min: 1, max: 50 })
-        .escape(),
-    body('username', 'Username must not be empty.')
-        .trim()
-        .isLength({ min: 1, max: 50 })
-        .escape(),
-    body('email', 'E-mail must not be empty.')
-        .trim()
-        .isLength({ min: 1, max: 100 })
-        .escape(),
-    body('password', 'Password must be between 8 and 50 characters.')
-        .trim()
-        .isLength({ min: 8, max: 50 })
-        .escape(),
+    body('name', 'Name must not be empty.').trim().isLength({ min: 1, max: 50 }).escape(),
+    body('username', 'Username must not be empty.').trim().isLength({ min: 1, max: 50 }).escape(),
+    body('email', 'E-mail must not be empty.').trim().isLength({ min: 1, max: 100 }).escape(),
+    body('password', 'Password must be between 8 and 50 characters.').trim().isLength({ min: 8, max: 50 }).escape(),
     body('confirm_password', 'The passwords do not match.')
         .trim()
         .custom((value, { req }) => {
             if (value !== req.body.password) {
-                return false
+                return false;
             }
-            return true
+            return true;
         }),
-    body('bio')
-        .trim()
-        .escape(),
+    body('bio').trim().escape(),
 
-    async(req, res, next) => {
+    async (req, res, next) => {
         try {
-            const errors = validationResult(req)
+            const errors = validationResult(req);
             if (req.body.password !== req.body.confirm_password) {
-                res.status(409).json({ message: "Passwords do not match." });
+                return res.status(409).json({ message: 'Passwords do not match.' });
             }
 
             const usernameTaken = await prisma.user.findMany({
                 where: {
                     username: {
                         equals: req.body.username,
-                        mode: 'insensitive'
-                    }
-                }
+                        mode: 'insensitive',
+                    },
+                },
             });
             const emailTaken = await prisma.user.findMany({
                 where: {
                     email: {
                         equals: req.body.email,
                         mode: 'insensitive',
-                    }
-                }
+                    },
+                },
             });
             if (!errors.isEmpty()) {
                 const errorsMessages = errors.array().map((error) => error.msg);
-                res.json({ message: errorsMessages });
+                return res.json({ message: errorsMessages });
             } else {
                 if (usernameTaken.length > 0 || emailTaken.length > 0) {
-                    res.status(409).json({ message: "Username or E-mail is already in use." })
-                    return;
+                    return res.status(409).json({ message: 'Username or E-mail is already in use.' });
                 } else {
                     await prisma.user.create({
                         data: {
@@ -110,17 +89,17 @@ exports.sign_up = [
                             email: req.body.email,
                             password: await bcryptjs.hash(req.body.password, 10),
                             bio: req.body.bio,
-                        }
-                    })
-                    res.json({ message: 'User successfully created. Please log in.' });
-                    res.redirect('/');
+                        },
+                    });
+                    return res.json({ message: 'User successfully created. Please log in.', redirectUrl: '/' });
+                    // res.redirect('/');
                 }
             }
         } catch (err) {
-            console.log(err)
+            console.log(err);
         }
-    }
-]
+    },
+];
 
 exports.profile = asyncHandler(async (req, res, next) => {
     try {
@@ -132,8 +111,8 @@ exports.profile = asyncHandler(async (req, res, next) => {
             where: {
                 username: {
                     equals: userToFind,
-                    mode: 'insensitive'
-                }
+                    mode: 'insensitive',
+                },
             },
             select: {
                 id: true,
@@ -154,28 +133,30 @@ exports.profile = asyncHandler(async (req, res, next) => {
                                     select: {
                                         id: true,
                                         name: true,
-                                    }
-                                }
-                            }
+                                    },
+                                },
+                            },
                         },
                         _count: {
                             select: {
                                 favorites: true,
                                 comments: true,
-                            }
+                            },
                         },
-                        favorites: currentUser ? {
-                            where: {
-                                userId: currentUser.id
-                            }
-                        } : false
+                        favorites: currentUser
+                            ? {
+                                  where: {
+                                      userId: currentUser.id,
+                                  },
+                              }
+                            : false,
                     },
                     orderBy: {
                         favorites: {
-                            _count: 'desc'
-                        }
+                            _count: 'desc',
+                        },
                     },
-                    take: 2
+                    take: 2,
                 },
                 recipeFavorites: {
                     select: {
@@ -188,13 +169,13 @@ exports.profile = asyncHandler(async (req, res, next) => {
                                     select: {
                                         id: true,
                                         username: true,
-                                        name: true
-                                    }
-                                }
-                            }
-                        }
+                                        name: true,
+                                    },
+                                },
+                            },
+                        },
                     },
-                    take: 10
+                    take: 10,
                 },
                 pantryItems: {
                     select: {
@@ -202,11 +183,11 @@ exports.profile = asyncHandler(async (req, res, next) => {
                         pantryItem: {
                             select: {
                                 id: true,
-                                name: true
-                            }
-                        }
+                                name: true,
+                            },
+                        },
                     },
-                    take: 5
+                    take: 5,
                 },
                 _count: {
                     select: {
@@ -214,50 +195,54 @@ exports.profile = asyncHandler(async (req, res, next) => {
                         pantryItems: true,
                         following: true,
                         followedBy: true,
-                        recipeFavorites: true
-                    }
+                        recipeFavorites: true,
+                    },
                 },
-                followedBy: currentUser ? {
-                    where: {
-                        followedById: currentUser.id
-                    }
-                } : false,
-                following: currentUser ? {
-                    where: {
-                        followingId: currentUser.id
-                    }
-                } : false
-            }
+                followedBy: currentUser
+                    ? {
+                          where: {
+                              followedById: currentUser.id,
+                          },
+                      }
+                    : false,
+                following: currentUser
+                    ? {
+                          where: {
+                              followingId: currentUser.id,
+                          },
+                      }
+                    : false,
+            },
         });
 
         if (!userProfile) {
-            return res.status(404).json({ error: 'User not found.' })
+            return res.status(404).json({ error: 'User not found.' });
         } else {
             res.json({
                 userProfile: {
                     ...userProfile,
-                    recipes: userProfile.recipes.map(recipe => ({
+                    recipes: userProfile.recipes.map((recipe) => ({
                         ...recipe,
                         isFavorited: recipe.favorites?.length > 0,
-                        favorites: undefined
-                    }))
+                        favorites: undefined,
+                    })),
                 },
                 ...(currentUser && {
                     currentUser: {
                         id: currentUser.id,
-                        username: currentUser.username
+                        username: currentUser.username,
                     },
                     isOwnProfile: userProfile.id === currentUser.id,
                     isFollowing: userProfile.followedBy?.length > 0,
-                    followsYou: userProfile.following?.length > 0
-                })
-            })
+                    followsYou: userProfile.following?.length > 0,
+                }),
+            });
         }
     } catch (error) {
         console.error('Error fetching user:', error);
-        res.status(500).json({ error: 'An error occured while fetching the user.' })
+        res.status(500).json({ error: 'An error occured while fetching the user.' });
     }
-})
+});
 
 exports.get_user_stats = asyncHandler(async (req, res, next) => {
     const currentUser = req.user;
@@ -267,8 +252,8 @@ exports.get_user_stats = asyncHandler(async (req, res, next) => {
             where: {
                 username: {
                     equals: currentUser.username,
-                    mode: 'insensitive'
-                }
+                    mode: 'insensitive',
+                },
             },
             select: {
                 id: true,
@@ -279,24 +264,24 @@ exports.get_user_stats = asyncHandler(async (req, res, next) => {
                         pantryItem: {
                             select: {
                                 id: true,
-                                name: true
-                            }
-                        }
-                    }
+                                name: true,
+                            },
+                        },
+                    },
                 },
                 _count: {
                     select: {
                         recipes: true,
                         following: true,
                         followedBy: true,
-                        recipeFavorites: true
-                    }
+                        recipeFavorites: true,
+                    },
                 },
-            }
+            },
         });
 
         if (!stats) {
-            return res.status(404).json({ error: 'User not found.' })
+            return res.status(404).json({ error: 'User not found.' });
         } else {
             res.json({
                 stats,
@@ -304,10 +289,9 @@ exports.get_user_stats = asyncHandler(async (req, res, next) => {
         }
     } catch (error) {
         console.error('Error fetching user:', error);
-        res.status(500).json({ error: 'An error occured while fetching the user.' })
+        res.status(500).json({ error: 'An error occured while fetching the user.' });
     }
-})
-
+});
 
 exports.follow_user = asyncHandler(async (req, res, next) => {
     const token = req.headers.authorization.split(' ')[1];
@@ -315,30 +299,30 @@ exports.follow_user = asyncHandler(async (req, res, next) => {
     // const currentUser = authorizedUser.user;
     const currentUser = req.user;
     const tokenUserId = req.user.id;
-    const usernameToFollow = req.body.userToFollow
+    const usernameToFollow = req.body.userToFollow;
 
     try {
         const userToFollow = await prisma.user.findFirst({
             where: {
-                username: usernameToFollow
+                username: usernameToFollow,
             },
             select: {
                 id: true,
                 username: true,
-                name: true
-            }
+                name: true,
+            },
         });
 
         if (!userToFollow) {
             return res.status(404).json({
-                messasge: 'User not found.'
-            })
+                messasge: 'User not found.',
+            });
         }
 
         // Check to see if trying to follow self
         if (userToFollow.id === currentUser.id) {
             return res.status(400).json({
-                message: 'You cannot follow yourself.'
+                message: 'You cannot follow yourself.',
             });
         }
 
@@ -346,22 +330,22 @@ exports.follow_user = asyncHandler(async (req, res, next) => {
             where: {
                 followingId_followedById: {
                     followingId: userToFollow.id,
-                    followedById: currentUser.id
-                }
-            }
+                    followedById: currentUser.id,
+                },
+            },
         });
 
         if (existingFollow) {
             return res.status(400).json({
-                message: `You are already following ${userToFollow.username}.`
+                message: `You are already following ${userToFollow.username}.`,
             });
         }
 
         const follow = await prisma.follows.create({
             data: {
-                followingId: userToFollow.id,   // User being followed
-                followedById: currentUser.id    // Current User
-            }
+                followingId: userToFollow.id, // User being followed
+                followedById: currentUser.id, // Current User
+            },
         });
 
         res.status(200).json({
@@ -370,16 +354,16 @@ exports.follow_user = asyncHandler(async (req, res, next) => {
                 followingUser: userToFollow,
                 followedByUser: {
                     id: currentUser.id,
-                    username: currentUser.username
+                    username: currentUser.username,
                 },
-                currentUser: currentUser
-            }
+                currentUser: currentUser,
+            },
         });
     } catch (error) {
         console.error('Error following user:', error);
         res.status(500).json({
-            error: 'An error occured while following the user.'
-        })
+            error: 'An error occured while following the user.',
+        });
     }
 });
 
@@ -395,17 +379,17 @@ exports.unfollow_user = asyncHandler(async (req, res) => {
         // Find user to unfollow
         const userToUnfollow = await prisma.user.findFirst({
             where: {
-                username: usernameToUnfollow
+                username: usernameToUnfollow,
             },
             select: {
                 id: true,
-                username: true
-            }
+                username: true,
+            },
         });
 
         if (!userToUnfollow) {
             return res.status(404).json({
-                message: 'User not found.'
+                message: 'User not found.',
             });
         }
 
@@ -413,14 +397,14 @@ exports.unfollow_user = asyncHandler(async (req, res) => {
             where: {
                 followingId_followedById: {
                     followingId: userToUnfollow.id,
-                    followedById: currentUser.id
-                }
-            }
+                    followedById: currentUser.id,
+                },
+            },
         });
 
         if (!existingFollow) {
             return res.status(400).json({
-                message: `You are not following ${userToUnfollow.username}.`
+                message: `You are not following ${userToUnfollow.username}.`,
             });
         }
 
@@ -428,42 +412,32 @@ exports.unfollow_user = asyncHandler(async (req, res) => {
             where: {
                 followingId_followedById: {
                     followingId: userToUnfollow.id,
-                    followedById: currentUser.id
-                }
-            }
+                    followedById: currentUser.id,
+                },
+            },
         });
 
         res.status(200).json({
-            message: `You have unfollowed ${userToUnfollow.username}.`
-        })
+            message: `You have unfollowed ${userToUnfollow.username}.`,
+        });
     } catch (error) {
         console.error('Error unfollowing user:', error);
         res.status(500).json({
-            error: 'An error occured while unfollowing user.'
-        })
+            error: 'An error occured while unfollowing user.',
+        });
     }
-})
+});
 
-exports.edit_profile =[
-    body('name')
-        .optional()
-        .trim()
-        .isLength({ min: 1, max: 50 })
-        .withMessage('Name must be between 1 and 50 characters.')
-        .escape(),
-    body('bio')
-        .optional()
-        .trim()
-        .isLength({ max: 500 })
-        .withMessage('Bio must be less than 500 characters')
-        .escape(),
+exports.edit_profile = [
+    body('name').optional().trim().isLength({ min: 1, max: 50 }).withMessage('Name must be between 1 and 50 characters.').escape(),
+    body('bio').optional().trim().isLength({ max: 500 }).withMessage('Bio must be less than 500 characters').escape(),
     asyncHandler(async (req, res) => {
         const errors = validationResult(req);
 
         if (!errors.isEmpty()) {
             return res.status(400).json({
                 message: 'Validation errors',
-                errors: errors.array()
+                errors: errors.array(),
             });
         }
         // const authorizedUser = verifyToken(token);
@@ -480,14 +454,14 @@ exports.edit_profile =[
 
         if (Object.keys(updateData).length === 0) {
             return res.status(400).json({
-                message: 'No fields provided to update.'
+                message: 'No fields provided to update.',
             });
         }
 
         try {
             const updatedUser = await prisma.user.update({
                 where: {
-                    id: currentUser.id
+                    id: currentUser.id,
                 },
                 data: updateData,
                 select: {
@@ -495,20 +469,20 @@ exports.edit_profile =[
                     username: true,
                     name: true,
                     email: true,
-                    bio: true
-                }
+                    bio: true,
+                },
             });
 
             res.json({
                 message: 'Profile updated successfully.',
                 user: updatedUser,
-                currentUser: currentUser
-            })
+                currentUser: currentUser,
+            });
         } catch (error) {
             console.error('Error updating user:', error);
             res.status(500).json({
-                error: 'An error occured while updating user.'
-            })
+                error: 'An error occured while updating user.',
+            });
         }
-    })
-]
+    }),
+];
