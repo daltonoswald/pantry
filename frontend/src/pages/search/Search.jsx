@@ -35,32 +35,11 @@ export default function Search() {
         const controller = new AbortController();
         const signal = controller.signal;
 
-        // const runSearch = async () => {
-        //     try {
-        //         const response = await fetch(`${API_URL}/search?query=${encodeURIComponent(searchQuery)}&type=${searchType}`, {
-        //             method: 'POST',
-        //             headers: {
-        //                 'Content-Type': 'application/json',
-        //                 Authorization: `Bearer ${token}`,
-        //             },
-        //             mode: 'cors',
-        //             signal: controller.signal,
-        //         });
-        //         const data = await response.json();
-        //         if (response.ok) {
-        //             setSearchResults(data);
-        //         }
-        //     } catch (error) {
-        //         if (error.name !== 'AbortError') console.error(`Search failed:`, error);
-        //     } finally {
-        //         if (!controller.signal.aborted) setIsLoading(false);
-        //     }
-        // };
-
         const runSearch = async () => {
             try {
-                const { ok, status, data } = await apiFetch(`/search?query=${encodeURIComponent(searchQuery)}&type=${searchType}`, {
+                const { ok, data } = await apiFetch(`/search?query=${encodeURIComponent(searchQuery)}&type=${searchType}`, {
                     method: 'POST',
+                    token,
                     signal,
                 });
 

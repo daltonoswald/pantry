@@ -2,7 +2,7 @@ import Header from '../../components/header/Header';
 import { Link, useParams } from 'react-router-dom';
 import { useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
-import ErrorModal from '../../components/ErrorModal';
+import ErrorModal from '../../components/errorPage/ErrorPage.jsx';
 import ProfilePantry from './components/ProfilePantry';
 import ProfileRecipes from './components/ProfileRecipes';
 import EditProfile from '../../components/modals/EditProfile';
@@ -10,12 +10,15 @@ import { LuChefHat } from 'react-icons/lu';
 import './profile.styles.css';
 import { useAuth } from '../../context/AuthContext';
 import PageTitle from '../../components/PageTitle';
-import { API_URL } from '../../utils/api.js';
+import { API_URL, apiFetch } from '../../utils/api.js';
 import IsLoadingPage from '../../components/modals/IsLoadingPage.jsx';
+import ErrorPage from '../../components/errorPage/ErrorPage.jsx';
 
 export default function Profile() {
     const navigate = useNavigate();
     const [message, setMessage] = useState(null);
+    const [error, setError] = useState(null);
+    const [retryKey, setRetryKey] = useState(0);
     const [isLoading, setIsLoading] = useState(true);
     const [profileData, setProfileData] = useState();
     const [isOwnProfile, setIsOwnProfile] = useState(false);
@@ -28,46 +31,36 @@ export default function Profile() {
     const closeModal = () => setOpenEditProfile(false);
 
     useEffect(() => {
+        const controller = new AbortController();
+
         const getProfile = async () => {
-            const userToFind = {
-                userToFind: params.username,
-            };
+            setIsLoading(true);
             try {
-                const response = await fetch(`${API_URL}/user/profile/${params.username}`, {
+                const { ok, status, data } = await apiFetch(`/user/profile/${params.username}`, {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        Authorization: `Bearer ${token}`,
-                    },
-                    body: JSON.stringify(userToFind),
-                    mode: 'cors',
+                    token,
+                    body: { userToFind: params.username },
+                    signal: controller.signal,
                 });
-
-                const data = await response.json();
-
-                if (!response.ok) {
-                    setIsLoading(false);
-                    console.error(`Error Data: `, data.error);
-                    setMessage(data.error);
+                if (!ok) {
+                    setError({ status, message: data.error || data.message });
                 } else {
-                    console.log(data);
                     setProfileData(data.userProfile);
-                    if (data.isOwnProfile) {
-                        setIsOwnProfile(data.isOwnProfile);
-                    }
+                    setIsOwnProfile(!!data.isOwnProfile);
                     setIsFollowing(data.isFollowing);
                     setFollowedBy(data.followsYou);
-                    setMessage(null);
+                    setError(null);
                 }
-            } catch (error) {
-                console.error(`Errors: ${error.error}`);
-                setMessage(error);
+            } catch (err) {
+                if (err.name !== 'AbortError') console.error(err);
             } finally {
-                setIsLoading(false);
+                if (!controller.signal.aborted) setIsLoading(false);
             }
         };
+
         getProfile();
-    }, [params.username, navigate, token]);
+        return () => controller.abort();
+    }, [params.username, token, retryKey]);
 
     const handleFollow = async (e) => {
         e.preventDefault();
@@ -86,7 +79,6 @@ export default function Profile() {
             });
             const data = await response.json();
             if (response.ok) {
-                console.log(data);
                 window.location.reload();
             }
             if (!response.ok) {
@@ -114,7 +106,6 @@ export default function Profile() {
             });
             const data = await response.json();
             if (response.ok) {
-                console.log(data);
                 window.location.reload();
             }
             if (!response.ok) {
@@ -122,66 +113,60 @@ export default function Profile() {
             }
         } catch (error) {
             console.error(`Error Requesting authentication:`, error);
-            console.log(error);
         }
     };
 
     function handleOpenEditProfile() {
-        console.log(openEditProfile);
         setOpenEditProfile(!openEditProfile);
     }
 
     if (isLoading) return <IsLoadingPage />;
 
-    if (!isLoading && message) {
-        return (
-            <div className="app">
-                <Header />
-                <ErrorModal error={message} />
-            </div>
-        );
+    if (error) {
+        const notFound = error.status === 404;
+        return <ErrorPage status={error.status} title={notFound ? 'User not found.' : undefined} message={notFound ? `We couldn't find a user name "${params.username}".` : undefined} onRetry={notFound ? undefined : () => setRetryKey((key) => key + 1)} />;
     }
 
     if (!isLoading && !message) {
         return (
-            <div className="app">
+            <div className='app'>
                 <PageTitle title={`${params.username}'s profile`} />
                 <Header />
-                <div className="profile-container">
-                    <div className="profile-heading">
-                        <div className="profile-picture-container">
-                            {profileData.image != null ? <img src={profileData.image} className="profile-picture" /> : <LuChefHat className="profile-picture" />}
+                <div className='profile-container'>
+                    <div className='profile-heading'>
+                        <div className='profile-picture-container'>
+                            {profileData.image != null ? <img src={profileData.image} className='profile-picture' /> : <LuChefHat className='profile-picture' />}
                             <h2>{profileData.username}</h2>
                         </div>
-                        <div className="profile-heading-info">
-                            <h1 className="profile-name">{profileData.name}</h1>
-                            <p className="profile-bio">{profileData.bio}</p>
-                            <div className="profile-heading-stats">
-                                <div className="profile-heading-followers">
+                        <div className='profile-heading-info'>
+                            <h1 className='profile-name'>{profileData.name}</h1>
+                            <p className='profile-bio'>{profileData.bio}</p>
+                            <div className='profile-heading-stats'>
+                                <div className='profile-heading-followers'>
                                     <h4>{profileData._count.followedBy}</h4>
                                     <p>Followers</p>
                                 </div>
-                                <div className="profile-heading-following">
+                                <div className='profile-heading-following'>
                                     <h4>{profileData._count.following}</h4>
                                     <p>Following</p>
                                 </div>
-                                <div className="profile-heading-recipe-count">
+                                <div className='profile-heading-recipe-count'>
                                     <h4>{profileData._count.recipes}</h4>
                                     <p>Recipes</p>
                                 </div>
                             </div>
-                            <div className="profile-heading-follow">
+                            <div className='profile-heading-follow'>
                                 {isFollowing && !isOwnProfile ? (
-                                    <button className="button-unfollow" onClick={handleUnfollow}>
+                                    <button className='button-unfollow' onClick={handleUnfollow}>
                                         Unfollow
                                     </button>
                                 ) : !isFollowing && !isOwnProfile ? (
-                                    <button className="button-follow" onClick={handleFollow}>
+                                    <button className='button-follow' onClick={handleFollow}>
                                         Follow
                                     </button>
                                 ) : (
                                     isOwnProfile && (
-                                        <button className="button-edit-profile" onClick={handleOpenEditProfile}>
+                                        <button className='button-edit-profile' onClick={handleOpenEditProfile}>
                                             Edit Profile
                                         </button>
                                     )
@@ -189,7 +174,7 @@ export default function Profile() {
                             </div>
                         </div>
                     </div>
-                    <div className="profile-body">
+                    <div className='profile-body'>
                         <ProfileRecipes profileData={profileData} isOwnProfile={isOwnProfile} />
                         <ProfilePantry profileData={profileData} isOwnProfile={isOwnProfile} />
                     </div>

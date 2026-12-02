@@ -4,12 +4,12 @@ import MediumRecipeCard from '../../components/recipe-cards/MediumRecipeCard';
 import { useParams, Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useEffect, useState } from 'react';
-import { API_URL } from '../../utils/api.js';
-import './profileAllRecipes.styles.css';
+import { API_URL, apiFetch } from '../../utils/api.js';
 import IsLoadingPage from '../../components/modals/IsLoadingPage.jsx';
+import ErrorPage from '../../components/errorPage/ErrorPage.jsx';
+import './profileAllRecipes.styles.css';
 
 const PAGE_SIZE = 8;
-
 
 export default function ProfileAllRecipes() {
     const { username } = useParams();
@@ -17,9 +17,11 @@ export default function ProfileAllRecipes() {
     const page = Math.max(parseInt(searchParams.get('page')) || 1, 1);
     const { token } = useAuth();
 
-    const [data, setData] = useState(null);
+    const [allRecipes, setAllRecipes] = useState(null);
     const [isLoading, setIsLoading] = useState(true);
+    const [message, setMessage] = useState(null);
     const [error, setError] = useState(null);
+    const [retryKey, setRetryKey] = useState(0);
 
     useEffect(() => {
         const controller = new AbortController();
@@ -27,22 +29,23 @@ export default function ProfileAllRecipes() {
         const getRecipes = async () => {
             setIsLoading(true);
             setError(null);
-            setData(null);
-
+            setAllRecipes(null);
             try {
-                const response = await fetch(`${API_URL}/recipe/by-user/${encodeURIComponent(username)}?page=${page}&limit=${PAGE_SIZE}`, {
-                    headers: token ? { Authorization: `Bearer ${token}` } : {},
+                const { ok, status, data } = await apiFetch(`/recipe/by-user/${encodeURIComponent(username)}?page=${page}&limit=${PAGE_SIZE}`, {
+                    method: 'GET',
+                    token,
                     signal: controller.signal,
                 });
-                const result = await response.json();
-                if (!response.ok) {
-                    setError({ status: response.status, text: result.error || 'Something went wrong. Please try again.' });
+                if (!ok) {
+                    setError({ status, message: data.error || data.message });
+                    // showToast(data.message || data.error, { type: 'error' });
                 } else {
-                    setData(result);
+                    // console.log(data);
+                    setAllRecipes(data);
+                    setMessage(null);
                 }
             } catch (err) {
-                if (err.name === 'AbortError') return;
-                setError({ status: 0, text: 'Could not reach the server. Please try again.'})
+                if (err.name !== 'AbortError') console.error(err);
             } finally {
                 if (!controller.signal.aborted) setIsLoading(false);
             }
@@ -50,64 +53,81 @@ export default function ProfileAllRecipes() {
 
         getRecipes();
         return () => controller.abort();
-    }, [username, page, token]);
+    }, [username, page, token, retryKey]);
 
     const goToPage = (n) => {
         setSearchParams({ page: n });
         window.scrollTo({ top: 0 });
     };
 
-    const displayName = data?.user.username ?? username;
+    const displayName = allRecipes?.user.username ?? username;
     const title = `${displayName}'s recipes${page > 1 ? ` (page ${page})` : ''}`;
 
-    if (isLoading) return (
-        <IsLoadingPage />
-    )
+    if (isLoading) return <IsLoadingPage />;
 
-    if (!isLoading) return (
-        <div className='app'>
-            <PageTitle title={title} />
-            <Header />
+    if (error) {
+        const notFound = error.status === 404;
+        return <ErrorPage status={error.status} title={notFound ? 'User not found.' : undefined} message={notFound ? `We couldn't find recipes for "${username}".` : undefined} onRetry={notFound ? undefined : () => setRetryKey((key) => key + 1)} />;
+    }
 
-            {!isLoading && error && (
-                <div className='all-recipes-error'>
-                    <h2>{error.status === 404 ? 'User not found.' : 'Something went wrong.'}</h2>
-                    <p>{error.text}</p>
-                    <p>Return to <Link to={`/user/${username}`}>{username}</Link>{`'s Profile.`}</p>
-                    <Link to='/'>Back to home</Link>
-                </div>
-            )}
+    if (!isLoading)
+        return (
+            <div className='app'>
+                <PageTitle title={title} />
+                <Header />
 
-            {!isLoading && data && (
-                <div className='all-recipes-page'>
-                    <h2 className='all-recipes-title'>
-                        <Link to={`/user/${data.user.username}`}>{data.user.username}</Link>
-                        {`'s Recipes `}({data.total})
-                    </h2>
-
-                    {data.recipes.length === 0 ? (
+                {!isLoading && error && (
+                    <div className='all-recipes-error'>
+                        <h2>{error.status === 404 ? 'User not found.' : 'Something went wrong.'}</h2>
+                        <p>{error.text}</p>
                         <p>
-                            {data.total === 0
-                                ? 'No recipes yet...'
-                                : <>No recipes on this page. <Link to='?page=1'>Go to the first page.</Link></>}
+                            Return to <Link to={`/user/${username}`}>{username}</Link>
+                            {`'s Profile.`}
                         </p>
-                    ) : (
-                        <div className='recipe-grid'>
-                            {data.recipes.map(recipe => (
-                                <MediumRecipeCard key={recipe.id} recipe={recipe} />
-                            ))}
-                        </div>
-                    )}
+                        <Link to='/'>Back to home</Link>
+                    </div>
+                )}
 
-                    {data.totalPages > 1 && (
-                        <nav className='pagination' aria-label='Pagination'>
-                            <button onClick={() => goToPage(page - 1)} disabled={page <= 1}>Previous</button>
-                            <span>Page {page} of {data.totalPages}</span>
-                            <button onClick={() => goToPage(page + 1)} disabled={page >= data.totalPages}>Next</button>
-                        </nav>
-                    )}
-                </div>
-            )}
-        </div>
-    )
+                {!isLoading && allRecipes && (
+                    <div className='all-recipes-page'>
+                        <h2 className='all-recipes-title'>
+                            <Link to={`/user/${allRecipes.user.username}`}>{allRecipes.user.username}</Link>
+                            {`'s Recipes `}({allRecipes.total})
+                        </h2>
+
+                        {allRecipes.recipes.length === 0 ? (
+                            <p>
+                                {allRecipes.total === 0 ? (
+                                    'No recipes yet...'
+                                ) : (
+                                    <>
+                                        No recipes on this page. <Link to='?page=1'>Go to the first page.</Link>
+                                    </>
+                                )}
+                            </p>
+                        ) : (
+                            <div className='recipe-grid'>
+                                {allRecipes.recipes.map((recipe) => (
+                                    <MediumRecipeCard key={recipe.id} recipe={recipe} />
+                                ))}
+                            </div>
+                        )}
+
+                        {allRecipes.totalPages > 1 && (
+                            <nav className='pagination' aria-label='Pagination'>
+                                <button onClick={() => goToPage(page - 1)} disabled={page <= 1}>
+                                    Previous
+                                </button>
+                                <span>
+                                    Page {page} of {allRecipes.totalPages}
+                                </span>
+                                <button onClick={() => goToPage(page + 1)} disabled={page >= allRecipes.totalPages}>
+                                    Next
+                                </button>
+                            </nav>
+                        )}
+                    </div>
+                )}
+            </div>
+        );
 }

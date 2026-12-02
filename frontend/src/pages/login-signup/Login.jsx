@@ -1,6 +1,6 @@
 import Header from '../../components/header/Header';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import vegetablesImg from '../../assets/temp-stock-photos/vegetables.jpg';
 import './login-signup.css';
 import { useToast } from '../../components/toast/ToastContext';
@@ -9,6 +9,7 @@ import PageTitle from '../../components/PageTitle';
 import { API_URL, apiFetch } from '../../utils/api.js';
 
 export default function Login() {
+    const [isSubmitting, setIsSubmitting] = useState(false);
     const navigate = useNavigate();
     const location = useLocation();
     const { showToast } = useToast();
@@ -19,66 +20,22 @@ export default function Login() {
         if (isLoggedIn) navigate(from, { replace: true });
     }, [isLoggedIn, from, navigate]);
 
-    // const handleSubmit = async (event) => {
-    //     event.preventDefault();
-    //     const loginData = {
-    //         username: event.target.username.value,
-    //         password: event.target.password.value,
-    //     };
-    //     try {
-    //         const response = await fetch(`${API_URL}/user/log-in`, {
-    //             method: 'POST',
-    //             headers: {
-    //                 'Content-Type': 'application/json',
-    //             },
-    //             body: JSON.stringify(loginData),
-    //             mode: 'cors',
-    //         });
-    //         const data = await response.json();
-
-    //         if (response.ok) {
-    //             login(data.token, data.user.username);
-    //         } else {
-    //             console.error('Error requesting authentication:', data.message);
-    //             showToast(data.message || data.error, {
-    //                 type: 'error',
-    //                 duration: 5000,
-    //             });
-    //         }
-    //     } catch (error) {
-    //         console.error('Error requesting authentication:', error);
-    //         showToast('Could not log in. Please try again.', { type: 'error' });
-    //     }
-    // };
-
     const handleSubmit = async (event) => {
         event.preventDefault();
-        const controller = new AbortController();
-        const signal = controller.signal;
+        const form = event.currentTarget;
+        setIsSubmitting(true);
 
-        try {
-            const { ok, status, data } = await apiFetch(`/user/log-in`, {
-                method: 'POST',
-                body: {
-                    username: event.target.username.value,
-                    password: event.target.password.value,
-                },
-                signal,
-            });
+        const { ok, data } = await apiFetch('/user/log-in', {
+            method: 'POST',
+            body: {
+                username: form.username.value,
+                password: form.password.value,
+            },
+        });
 
-            if (ok) {
-                login(data.token, data.user.username);
-            } else {
-                console.error('Error requesting authentication:', data.message);
-                showToast(data.message || data.error, {
-                    type: 'error',
-                    duration: 5000,
-                });
-            }
-        } catch (error) {
-            console.error('Error requesting authentication:', error);
-            showToast('Could not log in. Please try again.', { type: 'error' });
-        }
+        setIsSubmitting(false);
+        if (ok) login(data.token, data.user.username);
+        else showToast(data.message || data.error, { type: 'error', duration: 5000 });
     };
 
     return (
@@ -96,30 +53,16 @@ export default function Login() {
                             <label htmlFor="username" className="form-label">
                                 Username
                             </label>
-                            <input
-                                type="text"
-                                id="username"
-                                name="username"
-                                placeholder="Username"
-                                className="form-input"
-                                required
-                            />
+                            <input type="text" id="username" name="username" placeholder="Username" className="form-input" required />
                         </div>
                         <div className="form-group">
                             <label htmlFor="password" className="form-label">
                                 Password
                             </label>
-                            <input
-                                type="password"
-                                id="password"
-                                name="password"
-                                minLength={8}
-                                className="form-input"
-                                required
-                            />
+                            <input type="password" id="password" name="password" minLength={8} className="form-input" required />
                         </div>
                         <div className="form-group">
-                            <button className="submit-button" type="submit">
+                            <button className="submit-button" type="submit" disabled={isSubmitting}>
                                 Log in
                             </button>
                         </div>

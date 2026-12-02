@@ -1,7 +1,6 @@
 import { createBrowserRouter, RouterProvider, Outlet } from 'react-router-dom';
 import ScrollToTop from './utils/ScrollToTop';
 import Homepage from './pages/homepage/Homepage';
-import Error from './pages/error/Error';
 import Login from './pages/login-signup/Login';
 import Signup from './pages/login-signup/Signup';
 import Profile from './pages/profile/Profile';
@@ -12,6 +11,8 @@ import ProfileAllRecipes from './pages/profileAllRecipes/ProfileAllRecipes';
 import { ToastProvider } from './components/toast/ToastContext';
 import { AuthProvider } from './context/AuthContext';
 import ProfileAllPantry from './pages/profileAllPantry/ProfileAllPantry';
+import NotFound from './pages/error/NotFound';
+import RouteError from './pages/error/RouteError';
 
 function Root() {
     return (
@@ -25,7 +26,7 @@ function Root() {
 const router = createBrowserRouter([
     {
         element: <Root />,
-        errorElement: <Error />,
+        errorElement: <RouteError />,
         children: [
             { path: '/', element: <Homepage /> },
             { path: '/login', element: <Login /> },
@@ -37,7 +38,7 @@ const router = createBrowserRouter([
             { path: '/new-recipe', element: <NewRecipe /> },
             { path: '/search', element: <Search /> },
 
-            { path: '*', element: <Error /> },
+            { path: '*', element: <NotFound /> },
         ],
     },
 ]);
