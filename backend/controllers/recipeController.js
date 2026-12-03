@@ -27,6 +27,7 @@ exports.new_item = [
         const currentUser = req.user;
         const tokenUserId = req.user.id;
         const recipeData = req.body;
+        console.log(recipeData);
 
         try {
             const newRecipe = await prisma.recipe.create({

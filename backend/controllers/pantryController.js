@@ -6,14 +6,12 @@ const bcryptjs = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 
 exports.new_item = [
-    body('item', 'Pantry items must not be empty')
-            .trim()
-            .isLength({ min: 1, max: 250 }),
-    
+    body('item', 'Pantry items must not be empty').trim().isLength({ min: 1, max: 250 }),
+
     async (req, res, next) => {
         const errors = validationResult(req);
         const currentUser = req.user;
-        const tokenUserId = req.user.id
+        const tokenUserId = req.user.id;
         const pantryItemName = req.body.item.toLowerCase();
 
         try {
@@ -21,62 +19,62 @@ exports.new_item = [
                 // Find or create the ingredient in the Master List
                 const ingredient = await prisma.ingredientMasterList.upsert({
                     where: {
-                        name: pantryItemName
+                        name: pantryItemName,
                     },
                     update: {},
                     create: {
                         name: pantryItemName,
                         // ingredientId: ingreidnet.id
-                    }
+                    },
                 });
                 // Find or create the pantry item
                 const pantryItem = await prisma.pantryItem.upsert({
                     where: {
-                        name: pantryItemName
+                        name: pantryItemName,
                     },
                     update: {},
                     create: {
                         name: pantryItemName,
-                        ingredientId: ingredient.id
-                    }
-                })
+                        ingredientId: ingredient.id,
+                    },
+                });
                 // Check if the user already has the item in their Pantry
                 const existingPantryUser = await prisma.pantryUsers.findUnique({
                     where: {
                         userId_pantryItemId: {
                             userId: tokenUserId,
-                            pantryItemId: pantryItem.id
-                        }
-                    }
+                            pantryItemId: pantryItem.id,
+                        },
+                    },
                 });
                 // If User doesn't own it, add it
                 if (!existingPantryUser) {
                     const newPantryUser = await prisma.pantryUsers.create({
                         data: {
                             userId: tokenUserId,
-                            pantryItemId: pantryItem.id
-                        }
+                            pantryItemId: pantryItem.id,
+                        },
                     });
                     return { added: true, pantryUser: newPantryUser };
                 }
-                return { added: false, message: `${pantryItemName} is already in your pantry.`}
+                return { added: false, message: `${pantryItemName} is already in your pantry.` };
             });
 
             if (result.added) {
-                res.json({ 
+                res.json({
                     message: `${pantryItemName} added to your pantry.`,
                     success: true,
-                    pantryUser: result.pantryUser 
+                    pantryUser: result.pantryUser,
                 });
             } else {
-                res.json({ message: `${pantryItemName} is already in your pantry.` })
+                res.json({ message: `${pantryItemName} is already in your pantry.` });
             }
         } catch (error) {
             console.error(error);
             res.status(500).json({ error: 'Failed to add pantry item.' });
         }
-    }
-]
+    },
+];
 
 exports.delete_from_pantry = asyncHandler(async (req, res, next) => {
     const { pantryUsersToDelete, item } = req.body;
@@ -89,10 +87,8 @@ exports.delete_from_pantry = asyncHandler(async (req, res, next) => {
         const result = await prisma.pantryUsers.deleteMany({
             where: {
                 userId: req.user.id,
-                ...(pantryUsersToDelete
-                    ? { id: pantryUsersToDelete }
-                    : { pantryItem: { name: item.toLowerCase().trim() } })
-            }
+                ...(pantryUsersToDelete ? { id: pantryUsersToDelete } : { pantryItem: { name: item.toLowerCase().trim() } }),
+            },
         });
 
         if (result.count === 0) {
@@ -114,19 +110,19 @@ exports.get_pantry_by_user = asyncHandler(async (req, res) => {
         where: {
             username: {
                 equals: req.params.username,
-                mode: 'insensitive'
-            }
+                mode: 'insensitive',
+            },
         },
         select: {
             id: true,
             username: true,
             name: true,
-        }
+        },
     });
 
     if (!owner) return res.status(404).json({ error: 'User not found.' });
 
-    const where = {userId: owner.id };
+    const where = { userId: owner.id };
 
     const [items, total] = await Promise.all([
         prisma.pantryUsers.findMany({
@@ -136,10 +132,10 @@ exports.get_pantry_by_user = asyncHandler(async (req, res) => {
             take: limit,
             select: {
                 id: true,
-                pantryItem: { select: { id: true, name: true } }
-            }
+                pantryItem: { select: { id: true, name: true } },
+            },
         }),
-        prisma.pantryUsers.count({ where })
+        prisma.pantryUsers.count({ where }),
     ]);
 
     const isOwnProfile = currentUser?.id === owner.id;
@@ -149,22 +145,22 @@ exports.get_pantry_by_user = asyncHandler(async (req, res) => {
         const viewerItems = await prisma.pantryUsers.findMany({
             where: {
                 userId: currentUser.id,
-                pantryItemId: { in: items.map(item => item.pantryItem.id) }
+                pantryItemId: { in: items.map((item) => item.pantryItem.id) },
             },
-            select: { pantryItemId: true }
+            select: { pantryItemId: true },
         });
-        viewerItemIds = new Set(viewerItems.map(v => v.pantryItemId));
+        viewerItemIds = new Set(viewerItems.map((v) => v.pantryItemId));
     }
 
-    res.json({ 
+    res.json({
         user: owner,
         isOwnProfile,
-        items: items.map(item => ({
+        items: items.map((item) => ({
             ...item,
-            inMyPantry: viewerItemIds.has(item.pantryItem.id)
+            inMyPantry: viewerItemIds.has(item.pantryItem.id),
         })),
         total,
         page,
-        totalPages: Math.ceil(total / limit)
+        totalPages: Math.ceil(total / limit),
     });
-})
+});

@@ -1,4 +1,4 @@
-import { API_URL } from '../utils/api';
+import { API_URL, apiFetch } from '../utils/api';
 
 const capFirst = (item) => {
     return item.charAt(0).toUpperCase() + item.slice(1);

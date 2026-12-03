@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { API_URL } from '../utils/api';
+import { API_URL, apiFetch } from '../utils/api';
 const AuthContext = createContext(null);
 const TOKEN_KEY = 'pantryAuthToken';
 const USERNAME_KEY = 'pantryUsername';
@@ -62,7 +62,31 @@ export function AuthProvider({ children }) {
         } finally {
             setIsLoading(false);
         }
-    }, [logout]);
+
+        // const { ok, data, status } = await apiFetch('/user/stats', {
+        //     method: 'POST',
+        //     token,
+        // });
+        // if (status === 401 || status === 404) {
+        //     logout();
+        //     return;
+        // }
+        // if (!ok) {
+        //     return;
+        // }
+        // const { stats } = data;
+        // setUsername(stats.username);
+        // setUser({
+        //     id: stats.id,
+        //     username: stats.username,
+        //     stats: {
+        //         pantryItems: stats.pantryItems.length,
+        //         recipes: stats._count.recipes,
+        //         favorites: stats._count.recipeFavorites,
+        //         followers: stats._count.followedBy,
+        //     },
+        // });
+    }, [logout, token]);
 
     useEffect(() => {
         refreshUser();

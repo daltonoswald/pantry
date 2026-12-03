@@ -2,36 +2,30 @@ import { MdDelete } from 'react-icons/md';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '../toast/ToastContext';
 import { useAuth } from '../../context/AuthContext';
-import { API_URL } from '../../utils/api.js';
+import { API_URL, apiFetch } from '../../utils/api.js';
+import { useState } from 'react';
 
 export default function ConfirmDelete({ isDeleteModalOpen, setIsDeleteModalOpen, onClose, recipe }) {
     const { showToast } = useToast();
     const { token, refreshUser } = useAuth();
     const navigate = useNavigate();
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     const handleDeleteRecipe = async () => {
-        try {
-            const response = await fetch(`${API_URL}/recipe/delete/${recipe.id}`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: `Bearer ${token}`,
-                },
-                body: JSON.stringify({ recipeToDelete: recipe.id }),
-                mode: 'cors',
-            });
-            const data = await response.json();
-            if (response.ok) {
-                showToast(data.message);
-                refreshUser();
-                navigate('/');
-            } else {
-                showToast(data.message || data.error, { type: 'error' });
-            }
-        } catch (error) {
-            console.error(`Error requesting: `, error);
-            showToast('Could not delete this recipe. Please try again.');
-        }
+        setIsSubmitting(true);
+
+        const { ok, data } = await apiFetch(`/recipe/delete/${recipe.id}`, {
+            method: 'POST',
+            token,
+            body: { recipeToDelete: recipe.id },
+        });
+
+        setIsSubmitting(false);
+        if (ok) {
+            showToast(data.message);
+            refreshUser();
+            navigate('/');
+        } else showToast(data.message || data.error, { type: 'error', duration: 5000 });
     };
 
     function handleCloseModal() {
@@ -51,7 +45,7 @@ export default function ConfirmDelete({ isDeleteModalOpen, setIsDeleteModalOpen,
                     <button className='cancel-delete-button' onClick={handleCloseModal}>
                         Cancel
                     </button>
-                    <button className='confirm-delete-button' onClick={handleDeleteRecipe}>
+                    <button className='confirm-delete-button' onClick={handleDeleteRecipe} disabled={isSubmitting}>
                         Confirm
                     </button>
                 </div>

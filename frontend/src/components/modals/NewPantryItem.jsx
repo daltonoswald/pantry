@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { useToast } from '../toast/ToastContext';
 import { useAuth } from '../../context/AuthContext';
-import { API_URL } from '../../utils/api.js';
+import { API_URL, apiFetch } from '../../utils/api.js';
 
 export default function NewPantryItem({ isOpen, setIsModalOpen, onClose }) {
     const [success, setSuccess] = useState();
+    const [isSubmitting, setIsSubmitting] = useState(false);
     const { showToast } = useToast();
     const { token, refreshUser } = useAuth();
 
@@ -13,34 +14,18 @@ export default function NewPantryItem({ isOpen, setIsModalOpen, onClose }) {
         const pantryData = {
             item: e.target.item.value,
         };
-        try {
-            const response = await fetch(`${API_URL}/pantry/new-item`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: `Bearer ${token}`,
-                },
-                body: JSON.stringify(pantryData),
-            });
-            const data = await response.json();
-            if (response.ok) {
-                console.log(data.message);
-                showToast(data.message);
-                refreshUser();
-                setSuccess(null);
-                setIsModalOpen(false);
-            } else {
-                console.error(data.message);
-                showToast(data.message || data.error, { type: 'error' });
-                setSuccess(data.success);
-            }
-        } catch (error) {
-            console.error(`Error requesting:`, error);
-            showToast('Could not add to your pantry. Please try again', {
-                type: 'error',
-            });
-            setSuccess(false);
-        }
+        const { ok, data } = await apiFetch('/pantry/new-item', {
+            method: 'POST',
+            token,
+            body: pantryData,
+        });
+
+        setIsSubmitting(false);
+        if (ok) {
+            showToast(data.message || data.error, { type: 'error' });
+            refreshUser();
+            setIsModalOpen(false);
+        } else showToast(data.message || data.error, { type: 'error', duration: 5000 });
     }
 
     if (!isOpen) return null;
@@ -59,7 +44,7 @@ export default function NewPantryItem({ isOpen, setIsModalOpen, onClose }) {
                         <input type='text' id='item' name='item' placeholder='Item' className='form-input' required />
                     </div>
                     <div className='form-group modal-submit-container'>
-                        <button className='submit-button modal-submit-button' type='submit'>
+                        <button className='submit-button modal-submit-button' type='submit' disabled={isSubmitting}>
                             Add
                         </button>
                     </div>

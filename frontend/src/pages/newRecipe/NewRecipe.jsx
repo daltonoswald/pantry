@@ -8,10 +8,11 @@ import './newRecipe.css';
 import { useToast } from '../../components/toast/ToastContext';
 import { useAuth } from '../../context/AuthContext';
 import PageTitle from '../../components/PageTitle';
-import { API_URL } from '../../utils/api.js';
+import { apiFetch } from '../../utils/api.js';
 
 export default function NewRecipe() {
     const navigate = useNavigate();
+    const [isSubmitting, setIsSubmitting] = useState(false);
     const [imageUrl, setImageUrl] = useState(null);
     const [ingredientList, setIngredientList] = useState([
         { ingredient: '', ingredientNote: '', unitAmount: '', unit: 'tsp' },
@@ -50,7 +51,6 @@ export default function NewRecipe() {
     };
 
     const handleAddIngredient = () => {
-        console.log('increased');
         setIngredientList([
             ...ingredientList,
             {
@@ -63,11 +63,9 @@ export default function NewRecipe() {
     };
 
     const handleRemoveIngredient = (index) => {
-        console.log('removed');
         const list = [...ingredientList];
         list.splice(index, 1);
         setIngredientList(list);
-        console.log(ingredientList);
     };
 
     const handleStepChange = (e, index) => {
@@ -86,42 +84,31 @@ export default function NewRecipe() {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        console.log('file,', imageUrl);
         const tagList = e.target.tags.value.split(',').map((item) => item.trim());
-        console.log(e.target.title.value);
-        const recipeData = {
-            title: e.target.title.value,
-            description: e.target.description.value,
-            imageUrl: imageUrl,
-            servings: e.target.servings.value,
-            cookTime: e.target.cookTime.value,
-            ingredientList: ingredientList,
-            steps: steps,
-            tags: tagList,
-        };
-        try {
-            // console.log(recipeData.imageUrl);
-            const response = await fetch(`${API_URL}/recipe/new-recipe`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: `Bearer ${token}`,
-                },
-                body: JSON.stringify(recipeData),
-            });
-            const data = await response.json();
-            if (response.ok) {
-                showToast(data.message);
-                navigate(`/recipe/${data.recipe.id}`);
-                refreshUser();
-            } else {
-                console.error(data.message);
-                showToast(data.message || data.error, { type: 'error' });
-            }
-        } catch (error) {
-            console.error(`Error requesting:`, error);
-            showToast('Could not create a new recipe. Please try again.', { type: 'error' });
-        }
+        const form = e.currentTarget;
+        setIsSubmitting(true);
+
+        const { ok, data } = await apiFetch('/recipe/new-recipe', {
+            method: 'POST',
+            token: token,
+            body: {
+                title: form.title.value,
+                description: form.description.value,
+                imageUrl: imageUrl,
+                servings: form.servings.value,
+                cookTime: form.cookTime.value,
+                ingredientList: ingredientList,
+                steps: steps,
+                tags: tagList,
+            },
+        });
+
+        setIsSubmitting(false);
+        if (ok) {
+            showToast(data.message);
+            navigate(`/recipe/${data.recipe.id}`);
+            refreshUser();
+        } else showToast(data.message || data.error, { type: 'error', duration: 5000 });
     };
 
     return (
@@ -133,7 +120,6 @@ export default function NewRecipe() {
                     <div className='form-group'>
                         <ImageUpload
                             onUpload={(url) => {
-                                console.log('Setting imageUrl: ', url);
                                 setImageUrl(url);
                             }}
                         />
@@ -292,7 +278,7 @@ export default function NewRecipe() {
                         />
                     </div>
                     <div className='form-group'>
-                        <button className='submit-button' type='submit'>
+                        <button className='submit-button' type='submit' disabled={isSubmitting}>
                             Create Recipe
                         </button>
                     </div>
