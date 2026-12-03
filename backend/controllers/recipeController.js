@@ -8,22 +8,10 @@ const { cloudinary } = require('../config/cloudinary');
 const { recipeCardInclude, toRecipeCard } = require('../helpers/recipeCard');
 
 exports.new_item = [
-    body('title', 'Title must not be empty')
-        .trim()
-        .isLength({ min: 1, max: 250 })
-        .escape(),
-    body('description', 'Description must not be empty')
-        .trim()
-        .isLength({ min: 1, max: 250 })
-        .escape(),
-    body('servings', 'servings must not be empty and must be higher than 0')
-        .trim()
-        .isLength({ min: 1, max: 250 })
-        .escape(),
-    body('cookTime', 'cook time must not be empty and must be higher than 0')
-        .trim()
-        .isLength({ min: 1, max: 250 })
-        .escape(),
+    body('title', 'Title must not be empty').trim().isLength({ min: 1, max: 250 }).escape(),
+    body('description', 'Description must not be empty').trim().isLength({ min: 1, max: 250 }).escape(),
+    body('servings', 'servings must not be empty and must be higher than 0').trim().isLength({ min: 1, max: 250 }).escape(),
+    body('cookTime', 'cook time must not be empty and must be higher than 0').trim().isLength({ min: 1, max: 250 }).escape(),
     // Checks to see if the ingredient list is an array with at least 1 ingredient
     body('ingredientList').isArray({ min: 1 }).withMessage('At least one ingredient is required'),
     // Goes through each object in the array and checks that it isn't empty (other than notes)
@@ -32,11 +20,8 @@ exports.new_item = [
     body('ingredientList.*.unit').notEmpty().withMessage('Ingredient unit is required'),
     body('ingredientList.*.unitAmount').notEmpty().withMessage('Ingredient unit amount is required'),
     body('steps.*').notEmpty().withMessage('Steps must not be empty'),
-    body('tags', 'tags must not be empty')
-        .trim()
-        .isLength({ min: 1, max: 250 })
-        .escape(),
-    
+    body('tags', 'tags must not be empty').trim().isLength({ min: 1, max: 250 }).escape(),
+
     async (req, res, next) => {
         const errors = validationResult(req);
         const currentUser = req.user;
@@ -57,8 +42,8 @@ exports.new_item = [
                         // Create each Step
                         create: recipeData.steps.map((step, index) => ({
                             step: step,
-                            order: index + 1
-                        }))
+                            order: index + 1,
+                        })),
                     },
                     ingredients: {
                         // Create or update all ingredients
@@ -67,12 +52,12 @@ exports.new_item = [
                                 // Find or create each ingredient in the master list
                                 const ingredient = await prisma.ingredientMasterList.upsert({
                                     where: {
-                                        name: item.ingredient.toLowerCase()
+                                        name: item.ingredient.toLowerCase(),
                                     },
                                     update: {},
                                     create: {
-                                        name: item.ingredient.toLowerCase()
-                                    }
+                                        name: item.ingredient.toLowerCase(),
+                                    },
                                 });
 
                                 return {
@@ -80,10 +65,10 @@ exports.new_item = [
                                     // quantity: parseInt(item.unitAmount),
                                     quantity: parseFloat(item.unitAmount),
                                     measurement: item.unit,
-                                    preparationNotes: item.ingredientNote || ''
+                                    preparationNotes: item.ingredientNote || '',
                                 };
                             })
-                        )
+                        ),
                     },
                     recipeTags: {
                         create: await Promise.all(
@@ -91,42 +76,42 @@ exports.new_item = [
                                 const tag = await prisma.tagMasterList.upsert({
                                     where: { name: tagName.toLowerCase() },
                                     update: {},
-                                    create: { name: tagName.toLowerCase() }
+                                    create: { name: tagName.toLowerCase() },
                                 });
 
                                 return {
-                                    tagId: tag.id
-                                }
+                                    tagId: tag.id,
+                                };
                             })
-                        )
-                    }
+                        ),
+                    },
                 },
                 include: {
                     steps: {
                         orderBy: {
-                            order: 'asc'
-                        }
+                            order: 'asc',
+                        },
                     },
                     ingredients: {
                         include: {
                             ingredient: true,
-                        }
+                        },
                     },
                     recipeTags: {
                         include: {
-                            tag: true
-                        }
-                    }
-                }
+                            tag: true,
+                        },
+                    },
+                },
             });
 
             res.json({ message: 'Recipe created successfully.', recipe: newRecipe });
         } catch (error) {
             console.error(error);
-            res.status(500).json({ error: 'Failed to create recipe.'})
+            res.status(500).json({ error: 'Failed to create recipe.' });
         }
-    }
-]
+    },
+];
 
 exports.upload_image = asyncHandler(async (req, res) => {
     const currentUser = req.user;
@@ -148,12 +133,12 @@ exports.upload_image = asyncHandler(async (req, res) => {
                 (error, result) => {
                     if (error) {
                         console.error('Cloudinary stream error full object:', JSON.stringify(error, null, 2));
-                        reject(error)
+                        reject(error);
                     } else resolve(result);
                 }
             );
             uploadStream.end(req.file.buffer);
-        })
+        });
 
         // Optionally attach to a recipe immediately
         const { recipeId } = req.body;
@@ -161,7 +146,7 @@ exports.upload_image = asyncHandler(async (req, res) => {
         if (recipeId) {
             const recipe = await prisma.recipe.findUnique({
                 where: { id: recipeId },
-                select: { userId: true, image: true }
+                select: { userId: true, image: true },
             });
 
             if (!recipe) {
@@ -180,49 +165,48 @@ exports.upload_image = asyncHandler(async (req, res) => {
 
             const updated = await prisma.recipe.update({
                 where: { id: recipeId },
-                data: { image: result.secure_url }
+                data: { image: result.secure_url },
             });
 
-            return res.json({ 
+            return res.json({
                 message: 'Image uploaded successfully.',
                 imageUrl: result.secure_url,
-                recipe: updated 
+                recipe: updated,
             });
         }
 
         // Or just return the URL to use later on recipe creation
         res.json({
             message: 'Image uploaded succesfully.',
-            imageUrl: result.secure_url
+            imageUrl: result.secure_url,
         });
     } catch (error) {
         console.error('Error uploading image:', error);
-        res.status(500).json({ error: 'Failed to upload image.' })
+        res.status(500).json({ error: 'Failed to upload image.' });
     }
-})
+});
 
 exports.get_recipe = asyncHandler(async (req, res, next) => {
     try {
         const currentUser = req.user;
-        const tokenUserId = req.user.id;
         const recipeToFind = req.body.recipeToFind;
         const recipeData = await prisma.recipe.findFirst({
             where: {
                 id: {
                     equals: recipeToFind,
-                    mode: 'insensitive'
-                }
+                    mode: 'insensitive',
+                },
             },
             include: {
                 user: {
                     select: {
                         username: true,
-                    }
+                    },
                 },
                 steps: {
                     orderBy: {
-                        order: 'asc'
-                    }
+                        order: 'asc',
+                    },
                 },
                 ingredients: {
                     select: {
@@ -234,49 +218,51 @@ exports.get_recipe = asyncHandler(async (req, res, next) => {
                             select: {
                                 id: true,
                                 name: true,
-                            }
-                        }
-                    }
+                            },
+                        },
+                    },
                 },
                 recipeTags: {
                     select: {
                         id: true,
                         tag: {
                             select: {
-                                name: true
-                            }
-                        }
-                    }
+                                name: true,
+                            },
+                        },
+                    },
                 },
                 comments: {
                     include: {
-                        user: { 
+                        user: {
                             select: {
                                 id: true,
                                 username: true,
-                                name: true
-                            }
-                        }
+                                name: true,
+                            },
+                        },
                     },
                     orderBy: {
-                        createdAt: 'desc'
-                    }
+                        createdAt: 'desc',
+                    },
                 },
                 _count: {
                     select: {
                         favorites: true,
-                        comments: true
-                    }
+                        comments: true,
+                    },
                 },
-                favorites: currentUser ? {
-                    where: {
-                        userId: currentUser.id
-                    }
-                } : false
-            }
-        })
+                favorites: currentUser
+                    ? {
+                          where: {
+                              userId: currentUser.id,
+                          },
+                      }
+                    : false,
+            },
+        });
         if (!recipeData) {
-            return res.status(404).json({ error: 'Recipe not found.' })
+            return res.status(404).json({ error: 'Recipe not found.' });
         } else {
             // res.json({ recipeData: recipeData, user: authorizedUser });
             res.json({
@@ -284,33 +270,33 @@ exports.get_recipe = asyncHandler(async (req, res, next) => {
                 ...(currentUser && {
                     currentUser: {
                         id: currentUser.id,
-                        username: currentUser.username
+                        username: currentUser.username,
                     },
                     isAuthor: recipeData.userId === currentUser.id,
-                    isFavorited: recipeData.favorites?.length > 0
-                })
-            })
+                    isFavorited: recipeData.favorites?.length > 0,
+                }),
+            });
         }
     } catch (error) {
         console.error('Error fetching recipe:', error);
         res.status(500).json({ error: 'An error occured while fetching the recipe.' });
     }
-})
+});
 
 exports.delete_recipe = asyncHandler(async (req, res, next) => {
-    const recipeId = req.body.recipeToDelete
+    const recipeId = req.body.recipeToDelete;
 
     try {
         // verify that the recipe exists
         const recipe = await prisma.recipe.findUnique({
             where: {
-                id: recipeId
+                id: recipeId,
             },
             select: {
                 id: true,
                 userId: true,
                 title: true,
-            }
+            },
         });
 
         // if the recipe doesn't exist, send a 404 error
@@ -326,18 +312,18 @@ exports.delete_recipe = asyncHandler(async (req, res, next) => {
         // delete the recipe, cascading on schema should delete related records
         await prisma.recipe.delete({
             where: {
-                id: recipeId
-            }
+                id: recipeId,
+            },
         });
 
         res.status(200).json({ message: `Recipe: ${recipe.title} deleted successfully.` });
     } catch (err) {
         console.error(err);
         res.status(500).json({
-            message: 'An error occured while attempting to delete the recipe. Please try again another time.'
-        })
+            message: 'An error occured while attempting to delete the recipe. Please try again another time.',
+        });
     }
-})
+});
 
 exports.toggle_favorite = asyncHandler(async (req, res) => {
     const currentUser = req.user;
@@ -349,7 +335,7 @@ exports.toggle_favorite = asyncHandler(async (req, res) => {
         // Check if recipe exists
         const recipe = await prisma.recipe.findUnique({
             where: { id: recipeId },
-            select: { id: true, title: true, userId: true }
+            select: { id: true, title: true, userId: true },
         });
 
         if (!recipe) {
@@ -359,7 +345,7 @@ exports.toggle_favorite = asyncHandler(async (req, res) => {
         // Check to see if trying to favorite own recipe
         if (currentUser.id === recipe.userId) {
             return res.status(400).json({
-                message: 'You cannot favorite your own recipes.'
+                message: 'You cannot favorite your own recipes.',
             });
         }
 
@@ -367,36 +353,35 @@ exports.toggle_favorite = asyncHandler(async (req, res) => {
         const existingFavorite = await prisma.recipeFavorite.findFirst({
             where: {
                 userId: req.user.id,
-                recipeId: recipeId
-            }
+                recipeId: recipeId,
+            },
         });
-
 
         if (existingFavorite) {
             // Unfavorite
             await prisma.recipeFavorite.delete({
                 where: {
-                    id: existingFavorite.id
-                }
+                    id: existingFavorite.id,
+                },
             });
 
             return res.status(200).json({
                 message: `You have removed "${recipe.title}" from your favorites.`,
-                isFavorited: false
+                isFavorited: false,
             });
         } else {
             // Favorite
             const favorite = await prisma.recipeFavorite.create({
                 data: {
                     userId: req.user.id,
-                    recipeId: recipeId
-                }
+                    recipeId: recipeId,
+                },
             });
 
             return res.status(201).json({
                 message: `You have favorited "${recipe.title}".`,
                 isFavorited: true,
-                favoriteId: favorite.id
+                favoriteId: favorite.id,
             });
         }
     } catch (error) {
@@ -414,26 +399,26 @@ exports.get_recipes_by_pantry = asyncHandler(async (req, res) => {
         // Get user's pantry items
         const userPantry = await prisma.pantryUsers.findMany({
             where: {
-                userId: req.user.id
+                userId: req.user.id,
             },
             select: {
                 pantryItem: {
                     select: {
-                        ingredientId: true
-                    }
-                }
-            }
+                        ingredientId: true,
+                    },
+                },
+            },
         });
 
         if (userPantry.length === 0) {
             return res.json({
                 message: 'Your pantry is empty. Add some items to your pantry to get recommendations.',
-                recipes: []
+                recipes: [],
             });
         }
 
         // Get ingredient IDs from user's pantry
-        const userIngredientIds = userPantry.map(p => p.pantryItem.ingredientId);
+        const userIngredientIds = userPantry.map((p) => p.pantryItem.ingredientId);
         const pantryIds = new Set(userIngredientIds);
 
         // Only partial matches: at least one ingredient in the pantry AND at least one missing
@@ -445,41 +430,41 @@ exports.get_recipes_by_pantry = asyncHandler(async (req, res) => {
                         ingredients: {
                             some: {
                                 ingredientId: {
-                                    in: userIngredientIds
-                                }
-                            }
-                        }
+                                    in: userIngredientIds,
+                                },
+                            },
+                        },
                     },
                     {
                         ingredients: {
                             some: {
                                 ingredientId: {
-                                    notIn: userIngredientIds
-                                }
-                            }
-                        }
-                    }
-                ]
+                                    notIn: userIngredientIds,
+                                },
+                            },
+                        },
+                    },
+                ],
             },
             include: {
                 ...recipeCardInclude(currentUser),
                 ingredients: {
                     include: {
-                        ingredient: true
-                    }
-                }
-            }
+                        ingredient: true,
+                    },
+                },
+            },
         });
 
-        const toIngredientDetail = ing => ({
+        const toIngredientDetail = (ing) => ({
             id: ing.ingredient.id,
             name: ing.ingredient.name,
             quantity: ing.quantity,
-            measurement: ing.measurement
+            measurement: ing.measurement,
         });
 
         // Match percentage for each recipe
-        const recipesWithMatch = candidateRecipes.map(recipe => {
+        const recipesWithMatch = candidateRecipes.map((recipe) => {
             const matchingIngredients = [];
             const missingIngredients = [];
             for (const ing of recipe.ingredients) {
@@ -496,29 +481,26 @@ exports.get_recipes_by_pantry = asyncHandler(async (req, res) => {
                 description: recipe.description,
                 user: recipe.user,
                 cookTime: recipe.cookTime,
-                recipeTags: recipe.recipeTags.map(rt => rt.tag),
+                recipeTags: recipe.recipeTags.map((rt) => rt.tag),
                 totalIngredients,
                 matchCount,
                 matchPercentage,
                 matchingIngredients,
                 missingIngredients,
                 isFavorited: recipe.favorites?.length > 0,
-                _count: recipe._count
-            }
+                _count: recipe._count,
+            };
         });
 
         const filteredRecipes = recipesWithMatch
-            .filter(recipe => recipe.matchPercentage >= minMatchPercent && recipe.matchPercentage < 100)
-            .sort((a, b) =>
-                b.matchPercentage - a.matchPercentage ||
-                a.missingIngredients.length - b.missingIngredients.length
-            )
+            .filter((recipe) => recipe.matchPercentage >= minMatchPercent && recipe.matchPercentage < 100)
+            .sort((a, b) => b.matchPercentage - a.matchPercentage || a.missingIngredients.length - b.missingIngredients.length)
             .slice(0, limit);
-        
+
         res.json({
             pantryItemCount: userPantry.length,
             recipeCount: filteredRecipes.length,
-            recipes: filteredRecipes
+            recipes: filteredRecipes,
         });
     } catch (error) {
         console.error('Error finding recipes by pantry:', error);
@@ -534,21 +516,21 @@ exports.get_makeable_recipes = asyncHandler(async (req, res) => {
         // get user's pantry ingredient IDs
         const userPantry = await prisma.pantryUsers.findMany({
             where: {
-                userId: req.user.id
+                userId: req.user.id,
             },
             include: {
                 pantryItem: true,
-            }
+            },
         });
 
         if (userPantry.length === 0) {
             return res.json({
                 message: 'Your pantry is empty, add items to get makeable recipes.',
-                recipes: []
+                recipes: [],
             });
         }
 
-        const userIngredientIds = userPantry.map(p => p.pantryItem.ingredientId);
+        const userIngredientIds = userPantry.map((p) => p.pantryItem.ingredientId);
 
         // Find recipes where ALL ingredients are in user's pantry
         const recipes = await prisma.recipe.findMany({
@@ -557,51 +539,50 @@ exports.get_makeable_recipes = asyncHandler(async (req, res) => {
                     some: {},
                     every: {
                         ingredientId: {
-                            in: userIngredientIds
-                        }
-                    }
-                }
+                            in: userIngredientIds,
+                        },
+                    },
+                },
             },
-            orderBy: { 
-                createdAt: 'desc' 
+            orderBy: {
+                createdAt: 'desc',
             },
             take: limit,
             include: {
                 ...recipeCardInclude(currentUser),
                 ingredients: {
                     include: {
-                        ingredient: true
-                    }
-                }
-            }
+                        ingredient: true,
+                    },
+                },
+            },
         });
 
-        const makeableRecipes = recipes.map(recipe => ({
+        const makeableRecipes = recipes.map((recipe) => ({
             id: recipe.id,
             description: recipe.description,
             user: recipe.user,
             title: recipe.title,
             image: recipe.image,
             cookTime: recipe.cookTime,
-            recipeTags: recipe.recipeTags.map(rt => rt.tag),
+            recipeTags: recipe.recipeTags.map((rt) => rt.tag),
             totalIngredients: recipe.ingredients.length,
             matchPercentage: 100,
-            ingredients: recipe.ingredients.map(ing => ({
+            ingredients: recipe.ingredients.map((ing) => ({
                 id: ing.ingredient.id,
                 name: ing.ingredient.name,
                 quantity: ing.quantity,
-                measurement: ing.measurement
+                measurement: ing.measurement,
             })),
             isFavorited: recipe.favorites?.length > 0,
-            _count: recipe._count
+            _count: recipe._count,
         }));
 
         res.json({
             pantryItemCount: userPantry.length,
             recipeCount: makeableRecipes.length,
-            recipes: makeableRecipes
+            recipes: makeableRecipes,
         });
-        
     } catch (error) {
         console.error('Error finding makeable recipes:', error);
         res.status(500).json({ error: 'An error occured.' });
@@ -615,11 +596,11 @@ exports.get_trending_recipes = asyncHandler(async (req, res) => {
     const recipes = await prisma.recipe.findMany({
         orderBy: {
             favorites: {
-                _count: 'desc'
-            }
+                _count: 'desc',
+            },
         },
         include: recipeCardInclude(currentUser),
-        take: limit
+        take: limit,
     });
 
     res.json({ recipes: recipes.map(toRecipeCard) });
@@ -631,10 +612,10 @@ exports.get_recent_recipes = asyncHandler(async (req, res) => {
 
     const recipes = await prisma.recipe.findMany({
         orderBy: {
-            createdAt: 'desc'
+            createdAt: 'desc',
         },
         include: recipeCardInclude(currentUser),
-        take: limit
+        take: limit,
     });
     res.json({ recipes: recipes.map(toRecipeCard) });
 });
@@ -648,14 +629,14 @@ exports.get_recipes_by_user = asyncHandler(async (req, res) => {
         where: {
             username: {
                 equals: req.params.username,
-                mode: 'insensitive'
-            }
+                mode: 'insensitive',
+            },
         },
         select: {
             id: true,
             username: true,
             name: true,
-        }
+        },
     });
     if (!author) return res.status(404).json({ error: 'User not found.' });
 
@@ -667,20 +648,20 @@ exports.get_recipes_by_user = asyncHandler(async (req, res) => {
             orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
             skip: (page - 1) * limit,
             take: limit,
-            include: recipeCardInclude(currentUser)
-            }),
-        prisma.recipe.count({ where })
+            include: recipeCardInclude(currentUser),
+        }),
+        prisma.recipe.count({ where }),
     ]);
 
     res.json({
         user: author,
-        recipes: recipes.map(recipe => ({
+        recipes: recipes.map((recipe) => ({
             ...recipe,
             isFavorited: recipe.favorites?.length > 0,
-            favorites: undefined
+            favorites: undefined,
         })),
         total,
         page,
-        totalPages: Math.ceil(total / limit)
+        totalPages: Math.ceil(total / limit),
     });
 });

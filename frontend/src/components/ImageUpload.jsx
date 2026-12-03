@@ -9,7 +9,7 @@ export default function ImageUpload({ onUpload }) {
 
     const handleFileChange = async (e) => {
         const file = e.target.files[0];
-        console.log('HFC', file)
+        console.log('HFC', file);
         if (!file) return;
 
         // Show local preview immediately
@@ -24,9 +24,9 @@ export default function ImageUpload({ onUpload }) {
             const response = await fetch(`${API_URL}/recipe/upload-image`, {
                 method: 'POST',
                 headers: {
-                    Authorization: `Bearer ${token}`
+                    Authorization: `Bearer ${token}`,
                 },
-                body: formData
+                body: formData,
             });
 
             const contentType = response.headers.get('content-type');
@@ -41,7 +41,7 @@ export default function ImageUpload({ onUpload }) {
                 console.error('Upload failed:', data.error);
             }
         } catch (error) {
-            console.error('Error uploading image:', error)
+            console.error('Error uploading image:', error);
         } finally {
             setIsUploading(false);
         }
@@ -50,20 +50,11 @@ export default function ImageUpload({ onUpload }) {
     return (
         <div className='form-image-upload'>
             <label>Recipe Image</label>
-            <input 
-                type='file'
-                accept='image/jpeg, image/png, image/webp'
-                onChange={handleFileChange} />
-            {isUploading && (
-                <div className='loading-spinner'></div>
-            )}
+            <input type='file' accept='image/jpeg, image/png, image/webp' onChange={handleFileChange} />
+            {isUploading && <div className='loading-spinner'></div>}
             {preview && !isUploading && (
-                <img
-                    src={preview}
-                    alt='Recipe image preview'
-                    className='new-recipe-image-preview'
-                    thumbnail />
+                <img src={preview} alt='Recipe image preview' className='new-recipe-image-preview' thumbnail />
             )}
         </div>
-    )
+    );
 }

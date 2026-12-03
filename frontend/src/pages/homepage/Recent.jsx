@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom';
-import { MdArrowRightAlt } from 'react-icons/md'
+import { MdArrowRightAlt } from 'react-icons/md';
 import MediumRecipeCard from '../../components/recipe-cards/MediumRecipeCard';
-
 
 export default function Recent({ recentRecipes }) {
     return (
@@ -13,16 +12,19 @@ export default function Recent({ recentRecipes }) {
                         <h2>Recent Recipes</h2>
                         <div className='homepage-subtitle'>
                             <p>The newest recipes.</p>
-                            <Link to='/recipes/new'>View All<MdArrowRightAlt /></Link>
+                            <Link to='/recipes/new'>
+                                View All
+                                <MdArrowRightAlt />
+                            </Link>
                         </div>
                     </div>
                     <div className='recent-recipe-card-container'>
-                        {recentRecipes.map(recipe => (
+                        {recentRecipes.map((recipe) => (
                             <MediumRecipeCard recipe={recipe} key={recipe.id} />
                         ))}
                     </div>
                 </section>
             )}
         </>
-    )
+    );
 }

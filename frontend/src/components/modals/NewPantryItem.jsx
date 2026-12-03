@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react';
-import Alert from '../modals/Alert';
+import { useState } from 'react';
 import { useToast } from '../toast/ToastContext';
 import { useAuth } from '../../context/AuthContext';
 import { API_URL } from '../../utils/api.js';
@@ -47,36 +46,20 @@ export default function NewPantryItem({ isOpen, setIsModalOpen, onClose }) {
     if (!isOpen) return null;
 
     return (
-        <div className="new-pantry-item-modal" onClick={onClose}>
-            <div
-                className="new-pantry-item-modal-content"
-                onClick={(e) => e.stopPropagation()}
-            >
-                <button className="modal-close-button" onClick={onClose}>
+        <div className='new-pantry-item-modal' onClick={onClose}>
+            <div className='new-pantry-item-modal-content' onClick={(e) => e.stopPropagation()}>
+                <button className='modal-close-button' onClick={onClose}>
                     &times;
                 </button>
-                <form
-                    className="new-pantry-item-form"
-                    onSubmit={handleSubmitPantryItem}
-                >
-                    <div className="form-group">
-                        <label htmlFor="formItem" className="form-label">
+                <form className='new-pantry-item-form' onSubmit={handleSubmitPantryItem}>
+                    <div className='form-group'>
+                        <label htmlFor='formItem' className='form-label'>
                             Add To Your Pantry
                         </label>
-                        <input
-                            type="text"
-                            id="item"
-                            name="item"
-                            placeholder="Item"
-                            className="form-input"
-                            required
-                        />
+                        <input type='text' id='item' name='item' placeholder='Item' className='form-input' required />
                     </div>
-                    <div className="form-group modal-submit-container">
-                        <button
-                            className="submit-button modal-submit-button"
-                            type="submit"
-                        >
+                    <div className='form-group modal-submit-container'>
+                        <button className='submit-button modal-submit-button' type='submit'>
                             Add
                         </button>
                     </div>

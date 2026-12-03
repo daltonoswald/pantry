@@ -19,7 +19,6 @@ export default function ProfileAllRecipes() {
 
     const [allRecipes, setAllRecipes] = useState(null);
     const [isLoading, setIsLoading] = useState(true);
-    const [message, setMessage] = useState(null);
     const [error, setError] = useState(null);
     const [retryKey, setRetryKey] = useState(0);
 
@@ -31,18 +30,20 @@ export default function ProfileAllRecipes() {
             setError(null);
             setAllRecipes(null);
             try {
-                const { ok, status, data } = await apiFetch(`/recipe/by-user/${encodeURIComponent(username)}?page=${page}&limit=${PAGE_SIZE}`, {
-                    method: 'GET',
-                    token,
-                    signal: controller.signal,
-                });
+                const { ok, status, data } = await apiFetch(
+                    `/recipe/by-user/${encodeURIComponent(username)}?page=${page}&limit=${PAGE_SIZE}`,
+                    {
+                        method: 'GET',
+                        token,
+                        signal: controller.signal,
+                    },
+                );
                 if (!ok) {
                     setError({ status, message: data.error || data.message });
                     // showToast(data.message || data.error, { type: 'error' });
                 } else {
                     // console.log(data);
                     setAllRecipes(data);
-                    setMessage(null);
                 }
             } catch (err) {
                 if (err.name !== 'AbortError') console.error(err);
@@ -67,7 +68,14 @@ export default function ProfileAllRecipes() {
 
     if (error) {
         const notFound = error.status === 404;
-        return <ErrorPage status={error.status} title={notFound ? 'User not found.' : undefined} message={notFound ? `We couldn't find recipes for "${username}".` : undefined} onRetry={notFound ? undefined : () => setRetryKey((key) => key + 1)} />;
+        return (
+            <ErrorPage
+                status={error.status}
+                title={notFound ? 'User not found.' : undefined}
+                message={notFound ? `We couldn't find recipes for "${username}".` : undefined}
+                onRetry={notFound ? undefined : () => setRetryKey((key) => key + 1)}
+            />
+        );
     }
 
     if (!isLoading)
@@ -75,18 +83,6 @@ export default function ProfileAllRecipes() {
             <div className='app'>
                 <PageTitle title={title} />
                 <Header />
-
-                {!isLoading && error && (
-                    <div className='all-recipes-error'>
-                        <h2>{error.status === 404 ? 'User not found.' : 'Something went wrong.'}</h2>
-                        <p>{error.text}</p>
-                        <p>
-                            Return to <Link to={`/user/${username}`}>{username}</Link>
-                            {`'s Profile.`}
-                        </p>
-                        <Link to='/'>Back to home</Link>
-                    </div>
-                )}
 
                 {!isLoading && allRecipes && (
                     <div className='all-recipes-page'>

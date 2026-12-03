@@ -3,11 +3,11 @@ import PageTitle from '../PageTitle';
 
 export default function IsLoadingPage() {
     return (
-        <div className="app">
-            <PageTitle title="Loading..." />
+        <div className='app'>
+            <PageTitle title='Loading...' />
             <Header />
-            <div className="spinner-container">
-                <div className="loading-spinner"></div>
+            <div className='spinner-container'>
+                <div className='loading-spinner'></div>
             </div>
         </div>
     );

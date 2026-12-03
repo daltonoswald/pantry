@@ -4,21 +4,21 @@ export default function SearchTags({ recipe }) {
     const navigate = useNavigate();
 
     const handleNavigateToCard = () => {
-        navigate(`/recipe/${recipe.id}`)
-    }
+        navigate(`/recipe/${recipe.id}`);
+    };
 
     // return (
-        // <Card onClick={handleNavigateToCard} style={{cursor: 'pointer' }}>
-        //     {/* <Card.Img variant='top' src={recipe.image || defaultImage } /> */}
-        //     <Card.Body>
-        //         <Card.Title>{recipe.title}</Card.Title>
-        //         <Card.Subtitle className=''>
-        //             <Link to={`/user/${recipe.user.username}`}>
-        //                 By {recipe.user.name}
-        //             </Link>
-        //             </Card.Subtitle>
-        //         <Card.Text className=''>{recipe.description}</Card.Text>
-        //     </Card.Body>
-        // </Card>
+    // <Card onClick={handleNavigateToCard} style={{cursor: 'pointer' }}>
+    //     {/* <Card.Img variant='top' src={recipe.image || defaultImage } /> */}
+    //     <Card.Body>
+    //         <Card.Title>{recipe.title}</Card.Title>
+    //         <Card.Subtitle className=''>
+    //             <Link to={`/user/${recipe.user.username}`}>
+    //                 By {recipe.user.name}
+    //             </Link>
+    //             </Card.Subtitle>
+    //         <Card.Text className=''>{recipe.description}</Card.Text>
+    //     </Card.Body>
+    // </Card>
     // )
 }

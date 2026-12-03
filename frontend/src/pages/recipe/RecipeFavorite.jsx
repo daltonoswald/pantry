@@ -12,15 +12,17 @@ export default function RecipeFavorite({ recipe, isAuthor }) {
     if (!isLoggedIn) {
         heart = <GoHeart className='not-favorited icon-link' onClick={goToLogin} />;
     } else if (isAuthor) {
-        heart = <GoHeart className='not-favorited' />
+        heart = <GoHeart className='not-favorited' onClick={toggle} />;
     } else if (isFavorited) {
-        heart = <GoHeartFill className='favorited icon-link' onClick={toggle} />
+        heart = <GoHeartFill className='favorited icon-link' onClick={toggle} />;
     } else {
-        heart = <GoHeart className='not-favorited icon-link' onClick={toggle} />
+        heart = <GoHeart className='not-favorited icon-link' onClick={toggle} />;
     }
 
-    return <div className='recipe-info-favorite'>
-        {heart}
-        <p>{favoriteCount}</p>
-    </div>
+    return (
+        <div className='recipe-info-favorite'>
+            {heart}
+            <p>{favoriteCount}</p>
+        </div>
+    );
 }

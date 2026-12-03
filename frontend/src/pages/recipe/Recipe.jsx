@@ -1,32 +1,27 @@
-import Header from '../../components/header/Header';
-import ErrorModal from '../../components/errorPage/ErrorPage.jsx';
-import { useNavigate, useParams, Link } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import { useEffect, useState } from 'react';
+import RecipeFavorite from './RecipeFavorite';
+import Header from '../../components/header/Header';
+import IsLoadingPage from '../../components/modals/IsLoadingPage.jsx';
+import ErrorPage from '../../components/errorPage/ErrorPage.jsx';
+import ConfirmDelete from '../../components/modals/ConfirmDelete';
+import PageTitle from '../../components/PageTitle';
+import { apiFetch } from '../../utils/api.js';
+import { useAuth } from '../../context/AuthContext';
 import { format } from 'date-fns';
 import kitchenImg from '../../assets/temp-stock-photos/kitchen.jpg';
 import { GoShareAndroid } from 'react-icons/go';
 import { MdDelete, MdModeEdit } from 'react-icons/md';
 import './recipe.styles.css';
-import RecipeFavorite from './RecipeFavorite';
-import ConfirmDelete from '../../components/modals/ConfirmDelete';
-import { useToast } from '../../components/toast/ToastContext';
-import { useAuth } from '../../context/AuthContext';
-import PageTitle from '../../components/PageTitle';
-import { API_URL, apiFetch } from '../../utils/api.js';
-import IsLoadingPage from '../../components/modals/IsLoadingPage.jsx';
-import ErrorPage from '../../components/errorPage/ErrorPage.jsx';
 
 export default function Recipe() {
-    const navigate = useNavigate();
     const params = useParams();
     const [isLoading, setIsLoading] = useState(true);
     const [recipeData, setRecipeData] = useState();
-    const [message, setMessage] = useState(null);
     const [error, setError] = useState(null);
     const [retryKey, setRetryKey] = useState(0);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [isAuthor, setIsAuthor] = useState(false);
-    const { showToast } = useToast();
     const { token } = useAuth();
 
     useEffect(() => {
@@ -34,20 +29,17 @@ export default function Recipe() {
 
         const getRecipe = async () => {
             try {
-                const { ok, status, data } = await apiFetch(`${API_URL}/recipe/${params.recipeId}`, {
+                const { ok, status, data } = await apiFetch(`/recipe/${params.recipeId}`, {
                     method: 'POST',
                     token,
-                    body: { userToFind: params.username },
+                    body: { recipeToFind: params.recipeId },
                     signal: controller.signal,
                 });
                 if (!ok) {
                     setError({ status, message: data.error || data.message });
-                    // showToast(data.message || data.error, { type: 'error' });
                 } else {
-                    // console.log(data);
                     setRecipeData({ ...data.recipeData, isFavorited: !!data.isFavorited });
                     setIsAuthor(!!data.isAuthor);
-                    setMessage(null);
                 }
             } catch (err) {
                 if (err.name !== 'AbortError') console.error(err);
@@ -58,7 +50,7 @@ export default function Recipe() {
 
         getRecipe();
         return () => controller.abort();
-    }, [params.recipeId, params.username, token, retryKey]);
+    }, [params.recipeId, token, retryKey]);
 
     const handleIsDeleteModalOpen = () => {
         setIsDeleteModalOpen(!isDeleteModalOpen);
@@ -74,41 +66,28 @@ export default function Recipe() {
 
     if (error) {
         const notFound = error.status === 404;
-        return <ErrorPage status={error.status} title={notFound ? 'User not found.' : undefined} message={notFound ? `We couldn't find a user name "${params.username}".` : undefined} onRetry={notFound ? undefined : () => setRetryKey((key) => key + 1)} />;
-    }
-
-    if (!recipeData) {
         return (
-            <div className='app'>
-                <PageTitle title='Recipe' />
-                <Header />
-                <div className='recipe-error'>
-                    <h2>Recipe not found.</h2>
-                    <Link to='/'>Back to home</Link>
-                </div>
-            </div>
+            <ErrorPage
+                status={error.status}
+                title={notFound ? 'Recipe not found.' : undefined}
+                message={notFound ? `We couldn't find that recipe. It may have been deleted.` : undefined}
+                onRetry={notFound ? undefined : () => setRetryKey((key) => key + 1)}
+            />
         );
     }
 
-    if (!isLoading && message) {
-        console.log(message);
-        return (
-            <div className='app'>
-                <PageTitle title='Recipe' />
-                <Header />
-                <ErrorModal error={message} />
-            </div>
-        );
-    }
-
-    if (!isLoading && !message) {
+    if (!isLoading) {
         return (
             <div className='app'>
                 <PageTitle title={recipeData.title} />
                 <Header />
                 <div className='recipe-page'>
                     <div className='recipe-image-container'>
-                        <img src={recipeData.image || kitchenImg} alt='recipe image' className='recipe-background-image' />
+                        <img
+                            src={recipeData.image || kitchenImg}
+                            alt='recipe image'
+                            className='recipe-background-image'
+                        />
                         <div className='recipe-text-overlay'>
                             <h2>{recipeData.title}</h2>
                             <p>{recipeData.description}</p>
@@ -125,8 +104,12 @@ export default function Recipe() {
                             <div className='recipe-info-col'>
                                 <div className='recipe-servings'>
                                     <p className='recipe-info-label'>SERVINGS</p>
-                                    {recipeData.servings > 1 && <p className='recipe-info-data'>{recipeData.servings} portions</p>}
-                                    {recipeData.servings === 1 && <p className='recipe-info-data'>{recipeData.servings} portion</p>}
+                                    {recipeData.servings > 1 && (
+                                        <p className='recipe-info-data'>{recipeData.servings} portions</p>
+                                    )}
+                                    {recipeData.servings === 1 && (
+                                        <p className='recipe-info-data'>{recipeData.servings} portion</p>
+                                    )}
                                 </div>
                             </div>
                             <div className='recipe-info-col'>
@@ -139,7 +122,9 @@ export default function Recipe() {
                                 <div className='recipe-info-col'>
                                     <div className='recipe-date'>
                                         <p className='recipe-info-label'>LAST UPDATED</p>
-                                        <p className='recipe-info-data'>{format(recipeData.createdAt, 'MMMM dd, yyyy')}</p>
+                                        <p className='recipe-info-data'>
+                                            {format(recipeData.createdAt, 'MMMM dd, yyyy')}
+                                        </p>
                                     </div>
                                 </div>
                             )}
@@ -157,7 +142,11 @@ export default function Recipe() {
                             )}
                             <RecipeFavorite recipe={recipeData} isAuthor={isAuthor} />
                             <div className='recipe-info-share'>
-                                <GoShareAndroid className='share-icon icon-link' color='black' onClick={() => navigator.clipboard.writeText(window.location.href)} />
+                                <GoShareAndroid
+                                    className='share-icon icon-link'
+                                    color='black'
+                                    onClick={() => navigator.clipboard.writeText(window.location.href)}
+                                />
                             </div>
                         </div>
                     </div>
@@ -169,7 +158,10 @@ export default function Recipe() {
                                     <label className='recipe-ingredient' key={item.id}>
                                         <input type='checkbox' />
                                         <span>
-                                            {item.quantity} {item.measurement} <Link to={`/search?q=${item.ingredient.name}&t=all`}>{item.ingredient.name}</Link>
+                                            {item.quantity} {item.measurement}{' '}
+                                            <Link to={`/search?q=${item.ingredient.name}&t=all`}>
+                                                {item.ingredient.name}
+                                            </Link>
                                             {item.preparationNotes !== '' && <span>, {item.preparationNotes}</span>}
                                         </span>
                                     </label>
@@ -197,7 +189,12 @@ export default function Recipe() {
                             </Link>
                         ))}
                     </div>
-                    <ConfirmDelete isDeleteModalOpen={isDeleteModalOpen} setIsDeleteModalOpen={setIsDeleteModalOpen} onClose={handleCloseDeleteModal} recipe={recipeData} />
+                    <ConfirmDelete
+                        isDeleteModalOpen={isDeleteModalOpen}
+                        setIsDeleteModalOpen={setIsDeleteModalOpen}
+                        onClose={handleCloseDeleteModal}
+                        recipe={recipeData}
+                    />
                 </div>
             </div>
         );

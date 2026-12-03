@@ -4,17 +4,14 @@ import { capFirst } from '../../utils/utility';
 import usePantryItem from '../../utils/usePantryItem';
 
 export default function PantryItemCard({ item, isOwnProfile, onRemoved }) {
-    const { inPantry, isPending, add, remove } = usePantryItem(
-        item.pantryItem.name,
-        isOwnProfile || item.inMyPantry
-    );
+    const { inPantry, isPending, add, remove } = usePantryItem(item.pantryItem.name, isOwnProfile || item.inMyPantry);
     const name = capFirst(item.pantryItem.name);
 
     const handleRemove = async () => {
         const removed = await remove();
         if (removed) onRemoved();
-    }
-    
+    };
+
     if (isOwnProfile && !inPantry) return null;
 
     return (
@@ -31,7 +28,12 @@ export default function PantryItemCard({ item, isOwnProfile, onRemoved }) {
                     <MdClose />
                 </button>
             ) : inPantry ? (
-                <button className='pantry-item-toggle' onClick={remove} disabled={isPending} aria-label={`Remove ${name} from your pantry`}>
+                <button
+                    className='pantry-item-toggle'
+                    onClick={remove}
+                    disabled={isPending}
+                    aria-label={`Remove ${name} from your pantry`}
+                >
                     <GoCheckCircle className='icon-have' />
                     <GoXCircle className='icon-remove' />
                 </button>
@@ -46,5 +48,5 @@ export default function PantryItemCard({ item, isOwnProfile, onRemoved }) {
                 </button>
             )}
         </div>
-    )
+    );
 }

@@ -71,7 +71,7 @@ select.form-input,
 }
 
 select.form-input,
-.form-group-ingredient > input[type="number"] {
+.form-group-ingredient > input[type='number'] {
     max-width: 15% !important;
 }
 

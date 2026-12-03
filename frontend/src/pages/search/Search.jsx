@@ -37,11 +37,14 @@ export default function Search() {
 
         const runSearch = async () => {
             try {
-                const { ok, data } = await apiFetch(`/search?query=${encodeURIComponent(searchQuery)}&type=${searchType}`, {
-                    method: 'POST',
-                    token,
-                    signal,
-                });
+                const { ok, data } = await apiFetch(
+                    `/search?query=${encodeURIComponent(searchQuery)}&type=${searchType}`,
+                    {
+                        method: 'POST',
+                        token,
+                        signal,
+                    },
+                );
 
                 if (ok) {
                     setSearchResults(data);
@@ -61,44 +64,60 @@ export default function Search() {
 
     if (!isLoading)
         return (
-            <div className="app">
+            <div className='app'>
                 <PageTitle title={searchQuery ? `Search: ${searchQuery}` : 'Search'} />
                 <Header />
-                <div className="search-container">
-                    <div className="search-bar-container">
-                        <h3 className="search-title">Search the Pantry Archives</h3>
+                <div className='search-container'>
+                    <div className='search-bar-container'>
+                        <h3 className='search-title'>Search the Pantry Archives</h3>
                         <p>Browse recipes, seasonal ingredients, tags, and member profiles.</p>
-                        <form className="search-form" onSubmit={handleSearch}>
-                            <div className="search-form-group-select">
+                        <form className='search-form' onSubmit={handleSearch}>
+                            <div className='search-form-group-select'>
                                 <BiSlider />
-                                <select key={searchType} name="type" aria-label="search-type" defaultValue={searchType || 'all'} className="search-bar-type">
-                                    <option value="all">All</option>
-                                    <option value="recipes">Recipes</option>
-                                    <option value="ingredients">Ingredients</option>
-                                    <option value="tags">Tags</option>
-                                    <option value="users">Users</option>
+                                <select
+                                    key={searchType}
+                                    name='type'
+                                    aria-label='search-type'
+                                    defaultValue={searchType || 'all'}
+                                    className='search-bar-type'
+                                >
+                                    <option value='all'>All</option>
+                                    <option value='recipes'>Recipes</option>
+                                    <option value='ingredients'>Ingredients</option>
+                                    <option value='tags'>Tags</option>
+                                    <option value='users'>Users</option>
                                 </select>
                             </div>
-                            <div className="search-form-group-input">
-                                <MdOutlineSearch color="black" />
-                                <input key={searchQuery} type="text" id="query" name="query" placeholder="Search..." aria-label="Search" defaultValue={searchQuery || ''} required className="search-bar-query" />
+                            <div className='search-form-group-input'>
+                                <MdOutlineSearch color='black' />
+                                <input
+                                    key={searchQuery}
+                                    type='text'
+                                    id='query'
+                                    name='query'
+                                    placeholder='Search...'
+                                    aria-label='Search'
+                                    defaultValue={searchQuery || ''}
+                                    required
+                                    className='search-bar-query'
+                                />
                             </div>
-                            <div className="search-form-group-submit">
-                                <button className="submit-button" type="submit">
-                                    <MdOutlineSearch color="white" /> Search
+                            <div className='search-form-group-submit'>
+                                <button className='submit-button' type='submit'>
+                                    <MdOutlineSearch color='white' /> Search
                                 </button>
                             </div>
                         </form>
                     </div>
                     {searchResults?.results.recipes && (
-                        <div className="search-recipes-container">
+                        <div className='search-recipes-container'>
                             {searchResults.results.recipes.map((recipe) => (
                                 <MediumRecipeCard recipe={recipe} />
                             ))}
                         </div>
                     )}
                     {searchResults?.results.ingredients && (
-                        <div className="search-ingredients-container">
+                        <div className='search-ingredients-container'>
                             {searchResults.results.ingredients.map((ingredient) => (
                                 <SearchIngredientCard key={ingredient.id} ingredient={ingredient} />
                             ))}

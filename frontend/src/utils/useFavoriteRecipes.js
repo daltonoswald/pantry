@@ -11,9 +11,9 @@ export default function useFavoriteRecipe(recipe) {
 
     useEffect(() => {
         setIsFavorited(!!recipe.isFavorited);
-    }, [recipe.isFavorited])
+    }, [recipe.isFavorited]);
 
-    const favoriteCount = recipe._count.favorites + (isFavorited ? 1 : 0) - (recipe.isFavorited ? 1 : 0)
+    const favoriteCount = recipe._count.favorites + (isFavorited ? 1 : 0) - (recipe.isFavorited ? 1 : 0);
 
     const toggle = async () => {
         if (isPending) return;

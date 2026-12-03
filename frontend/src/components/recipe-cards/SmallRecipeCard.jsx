@@ -12,71 +12,48 @@ export default function SmallRecipeCard({ recipe }) {
     const { isLoggedIn } = useAuth();
 
     return (
-        <div className="small-recipe-card">
-            <div className="small-recipe-image-container">
+        <div className='small-recipe-card'>
+            <div className='small-recipe-image-container'>
                 <Link to={`/recipe/${recipe.id}`}>
-                    <img
-                        src={recipe.image || kitchenImg}
-                        className="small-recipe-image"
-                        alt="recipe image"
-                    />
+                    <img src={recipe.image || kitchenImg} className='small-recipe-image' alt='recipe image' />
                 </Link>
             </div>
-            <div className="small-recipe-about">
-                <div className="small-recipe-stats">
+            <div className='small-recipe-about'>
+                <div className='small-recipe-stats'>
                     <p>
-                        From{' '}
-                        <Link to={`/user/${recipe.user.username}`}>
-                            {recipe.user.username}
-                        </Link>
+                        From <Link to={`/user/${recipe.user.username}`}>{recipe.user.username}</Link>
                     </p>
-                    <div className="small-recipe-counts">
-                        <p className="small-recipe-match-percentage">
-                            {recipe.matchPercentage}% Match
-                        </p>
-                        <div className="small-recipe-favorites">
+                    <div className='small-recipe-counts'>
+                        <p className='small-recipe-match-percentage'>{recipe.matchPercentage}% Match</p>
+                        <div className='small-recipe-favorites'>
                             {isLoggedIn ? (
                                 isFavorited ? (
-                                    <GoHeartFill
-                                        className="favorited"
-                                        onClick={toggle}
-                                    />
+                                    <GoHeartFill className='favorited' onClick={toggle} />
                                 ) : (
-                                    <GoHeart
-                                        className="not-favorited"
-                                        onClick={toggle}
-                                    />
+                                    <GoHeart className='not-favorited' onClick={toggle} />
                                 )
                             ) : (
-                                <GoHeart
-                                    className="not-favorited"
-                                    onClick={goToLogin}
-                                />
+                                <GoHeart className='not-favorited' onClick={goToLogin} />
                             )}
                             <p>{favoriteCount}</p>
                         </div>
-                        <div className="small-recipe-time">
+                        <div className='small-recipe-time'>
                             <GoClock />
                             <p>{recipe.cookTime} mins</p>
                         </div>
                     </div>
                 </div>
-                <h3 className="small-recipe-title">
-                    <Link
-                        to={`/recipe/${recipe.id}`}
-                        className="small-recipe-title-link"
-                    >
+                <h3 className='small-recipe-title'>
+                    <Link to={`/recipe/${recipe.id}`} className='small-recipe-title-link'>
                         {recipe.title}
                     </Link>
                 </h3>
                 <p>{recipe.description}</p>
-                <div className="tag-container">
+                <div className='tag-container'>
                     {recipe.recipeTags.map((tag) => (
                         <Link
-                            className="recipe-tag"
-                            to={`/search?q=${encodeURIComponent(
-                                tag.name
-                            )}&t=tags`}
+                            className='recipe-tag'
+                            to={`/search?q=${encodeURIComponent(tag.name)}&t=tags`}
                             key={tag.name}
                         >
                             {tag.name}

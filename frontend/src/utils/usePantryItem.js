@@ -33,9 +33,9 @@ export default function usePantryItem(name, initialInPantry = false) {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    Authorization: `Bearer ${token}`
+                    Authorization: `Bearer ${token}`,
                 },
-                body: JSON.stringify({ item: name })
+                body: JSON.stringify({ item: name }),
             });
             const data = await response.json();
 
@@ -63,5 +63,5 @@ export default function usePantryItem(name, initialInPantry = false) {
     const add = () => request('new-item', true);
     const remove = () => request('delete-from-pantry', false);
 
-    return { inPantry, isPending, add, remove }
+    return { inPantry, isPending, add, remove };
 }

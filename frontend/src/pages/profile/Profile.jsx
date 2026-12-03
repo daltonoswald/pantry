@@ -1,21 +1,19 @@
-import Header from '../../components/header/Header';
-import { Link, useParams } from 'react-router-dom';
-import { useNavigate } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { useEffect, useState } from 'react';
-import ErrorModal from '../../components/errorPage/ErrorPage.jsx';
+import Header from '../../components/header/Header';
 import ProfilePantry from './components/ProfilePantry';
 import ProfileRecipes from './components/ProfileRecipes';
 import EditProfile from '../../components/modals/EditProfile';
-import { LuChefHat } from 'react-icons/lu';
-import './profile.styles.css';
-import { useAuth } from '../../context/AuthContext';
-import PageTitle from '../../components/PageTitle';
-import { API_URL, apiFetch } from '../../utils/api.js';
 import IsLoadingPage from '../../components/modals/IsLoadingPage.jsx';
 import ErrorPage from '../../components/errorPage/ErrorPage.jsx';
+import PageTitle from '../../components/PageTitle';
+import { useAuth } from '../../context/AuthContext';
+import { apiFetch } from '../../utils/api.js';
+import { useToast } from '../../components/toast/ToastContext.jsx';
+import { LuChefHat } from 'react-icons/lu';
+import './profile.styles.css';
 
 export default function Profile() {
-    const navigate = useNavigate();
     const [message, setMessage] = useState(null);
     const [error, setError] = useState(null);
     const [retryKey, setRetryKey] = useState(0);
@@ -27,6 +25,10 @@ export default function Profile() {
     const [openEditProfile, setOpenEditProfile] = useState(false);
     const params = useParams();
     const { token } = useAuth();
+    const { showToast } = useToast();
+
+    const [isHovered, setIsHovered] = useState(false);
+    const label = !isFollowing ? 'Follow' : isHovered ? 'Unfollow' : 'Following';
 
     const closeModal = () => setOpenEditProfile(false);
 
@@ -62,58 +64,18 @@ export default function Profile() {
         return () => controller.abort();
     }, [params.username, token, retryKey]);
 
-    const handleFollow = async (e) => {
-        e.preventDefault();
-        const userToFollow = {
-            userToFollow: profileData.username,
-        };
-        try {
-            const response = await fetch(`${API_URL}/user/follow-user`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: `Bearer ${token}`,
-                },
-                body: JSON.stringify(userToFollow),
-                mode: 'cors',
-            });
-            const data = await response.json();
-            if (response.ok) {
-                window.location.reload();
-            }
-            if (!response.ok) {
-                setMessage(data.message);
-            }
-        } catch (error) {
-            console.error(`Error Requesting authentication:`, error);
+    const changeFollow = async (follow) => {
+        const { ok, data } = await apiFetch(`/user/${follow ? 'follow-user' : 'unfollow-user'}`, {
+            method: follow ? 'POST' : 'DELETE',
+            token,
+            body: { userToFollow: profileData.username },
+        });
+        if (!ok) {
+            showToast(data.message || data.error, { type: 'error' });
+            return;
         }
-    };
-
-    const handleUnfollow = async (e) => {
-        e.preventDefault();
-        const userToUnfollow = {
-            userToFollow: profileData.username,
-        };
-        try {
-            const response = await fetch(`${API_URL}/user/unfollow-user`, {
-                method: 'DELETE',
-                headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: `Bearer ${token}`,
-                },
-                body: JSON.stringify(userToUnfollow),
-                mode: 'cors',
-            });
-            const data = await response.json();
-            if (response.ok) {
-                window.location.reload();
-            }
-            if (!response.ok) {
-                setMessage(data.message);
-            }
-        } catch (error) {
-            console.error(`Error Requesting authentication:`, error);
-        }
+        setIsFollowing(follow);
+        setProfileData((p) => ({ ...p, _count: { ...p._count, followedBy: p._count.followedBy + (follow ? 1 : -1) } }));
     };
 
     function handleOpenEditProfile() {
@@ -124,7 +86,14 @@ export default function Profile() {
 
     if (error) {
         const notFound = error.status === 404;
-        return <ErrorPage status={error.status} title={notFound ? 'User not found.' : undefined} message={notFound ? `We couldn't find a user name "${params.username}".` : undefined} onRetry={notFound ? undefined : () => setRetryKey((key) => key + 1)} />;
+        return (
+            <ErrorPage
+                status={error.status}
+                title={notFound ? 'User not found.' : undefined}
+                message={notFound ? `We couldn't find a username "${params.username}".` : undefined}
+                onRetry={notFound ? undefined : () => setRetryKey((key) => key + 1)}
+            />
+        );
     }
 
     if (!isLoading && !message) {
@@ -135,7 +104,11 @@ export default function Profile() {
                 <div className='profile-container'>
                     <div className='profile-heading'>
                         <div className='profile-picture-container'>
-                            {profileData.image != null ? <img src={profileData.image} className='profile-picture' /> : <LuChefHat className='profile-picture' />}
+                            {profileData.image != null ? (
+                                <img src={profileData.image} className='profile-picture' />
+                            ) : (
+                                <LuChefHat className='profile-picture' />
+                            )}
                             <h2>{profileData.username}</h2>
                         </div>
                         <div className='profile-heading-info'>
@@ -157,12 +130,17 @@ export default function Profile() {
                             </div>
                             <div className='profile-heading-follow'>
                                 {isFollowing && !isOwnProfile ? (
-                                    <button className='button-unfollow' onClick={handleUnfollow}>
-                                        Unfollow
+                                    <button
+                                        className='button-unfollow'
+                                        onMouseEnter={() => setIsHovered(true)}
+                                        onMouseLeave={() => setIsHovered(false)}
+                                        onClick={() => changeFollow(false)}
+                                    >
+                                        {label}
                                     </button>
                                 ) : !isFollowing && !isOwnProfile ? (
-                                    <button className='button-follow' onClick={handleFollow}>
-                                        Follow
+                                    <button className='button-follow' onClick={() => changeFollow(true)}>
+                                        {label}
                                     </button>
                                 ) : (
                                     isOwnProfile && (
@@ -179,7 +157,12 @@ export default function Profile() {
                         <ProfilePantry profileData={profileData} isOwnProfile={isOwnProfile} />
                     </div>
                 </div>
-                <EditProfile profileData={profileData} openEditProfile={openEditProfile} setOpenEditProfile={setOpenEditProfile} onClose={closeModal} />
+                <EditProfile
+                    profileData={profileData}
+                    openEditProfile={openEditProfile}
+                    setOpenEditProfile={setOpenEditProfile}
+                    onClose={closeModal}
+                />
             </div>
         );
     }

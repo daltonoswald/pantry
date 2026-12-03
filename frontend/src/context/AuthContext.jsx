@@ -4,7 +4,6 @@ const AuthContext = createContext(null);
 const TOKEN_KEY = 'pantryAuthToken';
 const USERNAME_KEY = 'pantryUsername';
 
-
 export function AuthProvider({ children }) {
     const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY));
     const [username, setUsername] = useState(() => localStorage.getItem(USERNAME_KEY));
@@ -36,7 +35,7 @@ export function AuthProvider({ children }) {
         try {
             const response = await fetch(`${API_URL}/user/stats`, {
                 headers: {
-                    Authorization: `Bearer ${activeToken}`
+                    Authorization: `Bearer ${activeToken}`,
                 },
             });
             if (response.status === 401 || response.status === 404) {
@@ -77,16 +76,19 @@ export function AuthProvider({ children }) {
         return () => window.removeEventListener('storage', onStorage);
     }, []);
 
-    const value = useMemo(() => ({
-        token,
-        username,
-        user,
-        isLoggedIn: !!token,
-        isLoading,
-        login,
-        logout,
-        refreshUser,
-    }), [token, username, user, isLoading, login, logout, refreshUser]);
+    const value = useMemo(
+        () => ({
+            token,
+            username,
+            user,
+            isLoggedIn: !!token,
+            isLoading,
+            login,
+            logout,
+            refreshUser,
+        }),
+        [token, username, user, isLoading, login, logout, refreshUser],
+    );
 
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

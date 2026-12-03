@@ -12,68 +12,47 @@ export default function LargeRecipeCard({ recipe }) {
     const { isLoggedIn } = useAuth();
 
     return (
-        <div className="large-recipe-card">
-            <div className="large-recipe-image-container">
+        <div className='large-recipe-card'>
+            <div className='large-recipe-image-container'>
                 <Link to={`/recipe/${recipe.id}`}>
-                    <img
-                        src={recipe.image || kitchenImg}
-                        className="large-recipe-image"
-                        alt="recipe image"
-                    />
+                    <img src={recipe.image || kitchenImg} className='large-recipe-image' alt='recipe image' />
                 </Link>
             </div>
-            <div className="large-recipe-about">
-                <div className="large-recipe-about-stats">
+            <div className='large-recipe-about'>
+                <div className='large-recipe-about-stats'>
                     <p>
-                        From{' '}
-                        <Link to={`/user/${recipe.user.username}`}>
-                            {recipe.user.name}
-                        </Link>
+                        From <Link to={`/user/${recipe.user.username}`}>{recipe.user.name}</Link>
                     </p>
-                    <div className="large-recipe-favorites-time">
-                        <div className="large-recipe-favorites">
+                    <div className='large-recipe-favorites-time'>
+                        <div className='large-recipe-favorites'>
                             {isLoggedIn ? (
                                 isFavorited ? (
-                                    <GoHeartFill
-                                        className="favorited"
-                                        onClick={toggle}
-                                    />
+                                    <GoHeartFill className='favorited' onClick={toggle} />
                                 ) : (
-                                    <GoHeart
-                                        className="not-favorited"
-                                        onClick={toggle}
-                                    />
+                                    <GoHeart className='not-favorited' onClick={toggle} />
                                 )
                             ) : (
-                                <GoHeart
-                                    className="not-favorited"
-                                    onClick={goToLogin}
-                                />
+                                <GoHeart className='not-favorited' onClick={goToLogin} />
                             )}
                             <p>{favoriteCount}</p>
                         </div>
-                        <div className="large-recipe-time">
+                        <div className='large-recipe-time'>
                             <GoClock />
                             <p>{recipe.cookTime} mins</p>
                         </div>
                     </div>
                 </div>
-                <h3 className="large-recipe-title">
-                    <Link
-                        to={`/recipe/${recipe.id}`}
-                        className="large-recipe-title-link"
-                    >
+                <h3 className='large-recipe-title'>
+                    <Link to={`/recipe/${recipe.id}`} className='large-recipe-title-link'>
                         {recipe.title}
                     </Link>
                 </h3>
                 <p>{recipe.description}</p>
-                <div className="tag-container">
+                <div className='tag-container'>
                     {recipe.recipeTags.map((tag) => (
                         <Link
-                            className="recipe-tag"
-                            to={`/search?q=${encodeURIComponent(
-                                tag.tag.name
-                            )}&t=tags`}
+                            className='recipe-tag'
+                            to={`/search?q=${encodeURIComponent(tag.tag.name)}&t=tags`}
                             key={tag.tag.name}
                         >
                             {tag.tag.name}

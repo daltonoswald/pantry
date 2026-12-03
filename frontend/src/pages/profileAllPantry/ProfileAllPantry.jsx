@@ -4,7 +4,7 @@ import { useParams, Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useEffect, useState, useRef } from 'react';
 import PantryItemCard from './PantryItemCard';
-import { API_URL, apiFetch } from '../../utils/api.js';
+import { apiFetch } from '../../utils/api.js';
 import IsLoadingPage from '../../components/modals/IsLoadingPage.jsx';
 import ErrorPage from '../../components/errorPage/ErrorPage.jsx';
 import './profileAllPantry.styles.css';
@@ -50,17 +50,19 @@ export default function ProfileAllPantry() {
             }
 
             try {
-                const { ok, status, data } = await apiFetch(`/pantry/by-user/${encodeURIComponent(username)}?page=${page}&limit=${PAGE_SIZE}`, {
-                    method: 'GET',
-                    token,
-                    signal: controller.signal,
-                });
+                const { ok, status, data } = await apiFetch(
+                    `/pantry/by-user/${encodeURIComponent(username)}?page=${page}&limit=${PAGE_SIZE}`,
+                    {
+                        method: 'GET',
+                        token,
+                        signal: controller.signal,
+                    },
+                );
                 if (!ok) {
                     if (!background) setError({ status, message: data.error || data.message });
-                    // showToast(data.message || data.error, { type: 'error' });
-                } else if (data.items.length === 0 && data.totalPages > 0 && page > data.totaPages) {
+                } else if (data.items.length === 0 && data.totalPages > 0 && page > data.totalPages) {
                     redirected = true;
-                    setSearchParams({ page: allPantryItems.totalPages }, { replace: true });
+                    setSearchParams({ page: data.totalPages }, { replace: true });
                 } else {
                     setAllPantryItems(data);
                 }
@@ -85,23 +87,23 @@ export default function ProfileAllPantry() {
 
     if (isLoading) return <IsLoadingPage />;
 
+    if (error) {
+        const notFound = error.status === 404;
+        return (
+            <ErrorPage
+                status={error.status}
+                title={notFound ? 'User not found.' : undefined}
+                message={notFound ? `We couldn't find a username "${username}".` : undefined}
+                onRetry={notFound ? undefined : () => setReloadKey((key) => key + 1)}
+            />
+        );
+    }
+
     if (!isLoading)
         return (
             <div className='app'>
                 <PageTitle title={title} />
                 <Header />
-
-                {!isLoading && error && (
-                    <div className='profile-pantry-error'>
-                        <h2>{error.status === 404 ? 'User not found.' : 'Something went wrong.'}</h2>
-                        <p>{error.text}</p>
-                        <p>
-                            Return to <Link to={`/user/${username}`}>{username}</Link>
-                            {`'s Profile.`}
-                        </p>
-                        <Link to='/'>Back to home</Link>
-                    </div>
-                )}
 
                 {!isLoading && allPantryItems && (
                     <div className='profile-pantry-page'>
@@ -123,7 +125,12 @@ export default function ProfileAllPantry() {
                         ) : (
                             <div className='profile-pantry-grid'>
                                 {allPantryItems.items.map((item) => (
-                                    <PantryItemCard key={item.id} item={item} isOwnProfile={allPantryItems.isOwnProfile} onRemoved={handleRemoved} />
+                                    <PantryItemCard
+                                        key={item.id}
+                                        item={item}
+                                        isOwnProfile={allPantryItems.isOwnProfile}
+                                        onRemoved={handleRemoved}
+                                    />
                                 ))}
                             </div>
                         )}

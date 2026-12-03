@@ -39,36 +39,50 @@ export default function Login() {
     };
 
     return (
-        <div className="app">
-            <PageTitle title="Log in" />
+        <div className='app'>
+            <PageTitle title='Log in' />
             <Header />
-            <div className="login-container">
-                <div className="login-column-left">
-                    <img className="login-image" src={vegetablesImg} />
+            <div className='login-container'>
+                <div className='login-column-left'>
+                    <img className='login-image' src={vegetablesImg} />
                 </div>
-                <div className="login-column-right">
-                    <form className="login-form" onSubmit={handleSubmit}>
-                        <h3 className="login-brand">Welcome Back</h3>
-                        <div className="form-group">
-                            <label htmlFor="username" className="form-label">
+                <div className='login-column-right'>
+                    <form className='login-form' onSubmit={handleSubmit}>
+                        <h3 className='login-brand'>Welcome Back</h3>
+                        <div className='form-group'>
+                            <label htmlFor='username' className='form-label'>
                                 Username
                             </label>
-                            <input type="text" id="username" name="username" placeholder="Username" className="form-input" required />
+                            <input
+                                type='text'
+                                id='username'
+                                name='username'
+                                placeholder='Username'
+                                className='form-input'
+                                required
+                            />
                         </div>
-                        <div className="form-group">
-                            <label htmlFor="password" className="form-label">
+                        <div className='form-group'>
+                            <label htmlFor='password' className='form-label'>
                                 Password
                             </label>
-                            <input type="password" id="password" name="password" minLength={8} className="form-input" required />
+                            <input
+                                type='password'
+                                id='password'
+                                name='password'
+                                minLength={8}
+                                className='form-input'
+                                required
+                            />
                         </div>
-                        <div className="form-group">
-                            <button className="submit-button" type="submit" disabled={isSubmitting}>
+                        <div className='form-group'>
+                            <button className='submit-button' type='submit' disabled={isSubmitting}>
                                 Log in
                             </button>
                         </div>
-                        <p className="sign-up-login-link">
+                        <p className='sign-up-login-link'>
                             New to Pantry?{' '}
-                            <Link to="/sign-up" state={location.state}>
+                            <Link to='/sign-up' state={location.state}>
                                 Sign up
                             </Link>
                         </p>

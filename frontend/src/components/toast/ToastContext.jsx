@@ -9,10 +9,10 @@ export function ToastProvider({ children }) {
 
     const showToast = useCallback((text, { type = 'success', duration = 3000 } = {}) => {
         const id = crypto.randomUUID();
-        setToasts(prev => [...prev, { id, text, type }]);
+        setToasts((prev) => [...prev, { id, text, type }]);
         setTimeout(() => {
-            setToasts(prev => prev.filter(t => t.id !== id));
-        }, duration)
+            setToasts((prev) => prev.filter((t) => t.id !== id));
+        }, duration);
     }, []);
 
     return (
@@ -20,16 +20,16 @@ export function ToastProvider({ children }) {
             {children}
             {createPortal(
                 <div className='toast-container' aria-live='polite'>
-                    {toasts.map(t => (
+                    {toasts.map((t) => (
                         <div key={t.id} className={`toast toast-${t.type}`} role='status'>
                             {t.text}
                         </div>
                     ))}
                 </div>,
-                document.body
+                document.body,
             )}
         </ToastContext.Provider>
-    )
+    );
 }
 
 export function useToast() {
