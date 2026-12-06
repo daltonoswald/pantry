@@ -2,28 +2,34 @@ import { useState } from 'react';
 import { updateProfile } from '../../utils/utility';
 import Alert from '../modals/Alert';
 import { useToast } from '../toast/ToastContext';
+import { useAuth } from '../../context/AuthContext';
+import { apiFetch } from '../../utils/api';
 
-export default function EditProfile({ profileData, openEditProfile, setOpenEditProfile, onClose }) {
-    const [message, setMessage] = useState(null);
-    const [success, setSuccess] = useState();
+export default function EditProfile({ profileData, openEditProfile, onClose, onSaved }) {
+    const [isSaving, setIsSaving] = useState(false);
     const { showToast } = useToast();
+    const { token } = useAuth();
 
     const handleSubmitEditProfile = async (e) => {
         e.preventDefault();
-        setMessage(null);
-        const editData = {
-            name: e.target.name.value,
-            bio: e.target.bio.value,
-        };
-        const result = await updateProfile(editData);
+        const form = e.currentTarget;
+        const name = form.name.value;
+        const bio = form.bio.value;
+        setIsSaving(true);
 
-        if (result.success) {
-            showToast(result.message);
+        const { ok, data } = await apiFetch('/user/edit-profile', {
+            method: 'PUT',
+            token,
+            body: { name, bio },
+        });
+
+        setIsSaving(false);
+        if (ok) {
+            showToast(data.message);
+            onSaved({ name: data.user?.name ?? name, bio: data.user?.bio ?? bio });
+            onClose();
         } else {
-            setMessage({
-                type: 'danger',
-                text: result.message || 'Failed to update profile.',
-            });
+            showToast(data.errors?.[0]?.msg || data.message || 'Failed to update profile.');
         }
     };
 
@@ -65,12 +71,11 @@ export default function EditProfile({ profileData, openEditProfile, setOpenEditP
                         />
                     </div>
                     <div className='form-group modal-submit-container'>
-                        <button className='submit-button modal-submit-button' type='submit'>
+                        <button className='submit-button modal-submit-button' type='submit' disabled={isSaving}>
                             Save
                         </button>
                     </div>
                 </form>
-                {message && <Alert success={success} message={message} />}
             </div>
         </div>
     );

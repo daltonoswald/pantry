@@ -4,7 +4,6 @@ import { useAuth } from '../../context/AuthContext';
 import { API_URL, apiFetch } from '../../utils/api.js';
 
 export default function NewPantryItem({ isOpen, setIsModalOpen, onClose }) {
-    const [success, setSuccess] = useState();
     const [isSubmitting, setIsSubmitting] = useState(false);
     const { showToast } = useToast();
     const { token, refreshUser } = useAuth();

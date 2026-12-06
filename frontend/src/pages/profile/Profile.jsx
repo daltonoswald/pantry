@@ -160,8 +160,8 @@ export default function Profile() {
                 <EditProfile
                     profileData={profileData}
                     openEditProfile={openEditProfile}
-                    setOpenEditProfile={setOpenEditProfile}
                     onClose={closeModal}
+                    onSaved={(changes) => setProfileData((p) => ({ ...p, ...changes }))}
                 />
             </div>
         );

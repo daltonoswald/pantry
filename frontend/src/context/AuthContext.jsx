@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { API_URL, apiFetch } from '../utils/api';
+import { apiFetch } from '../utils/api';
 const AuthContext = createContext(null);
 const TOKEN_KEY = 'pantryAuthToken';
 const USERNAME_KEY = 'pantryUsername';
@@ -32,20 +32,17 @@ export function AuthProvider({ children }) {
             setIsLoading(false);
             return;
         }
+
         try {
-            const response = await fetch(`${API_URL}/user/stats`, {
-                headers: {
-                    Authorization: `Bearer ${activeToken}`,
-                },
-            });
-            if (response.status === 401 || response.status === 404) {
+            const { ok, data, status } = await apiFetch('/user/stats', { token: activeToken });
+            if (status === 401) {
                 logout();
                 return;
             }
-            if (!response.ok) {
+            if (!ok) {
                 return;
             }
-            const { stats } = await response.json();
+            const { stats } = data;
             setUsername(stats.username);
             setUser({
                 id: stats.id,
@@ -57,36 +54,10 @@ export function AuthProvider({ children }) {
                     followers: stats._count.followedBy,
                 },
             });
-        } catch (error) {
-            console.error(`Error loading user:`, error);
         } finally {
             setIsLoading(false);
         }
-
-        // const { ok, data, status } = await apiFetch('/user/stats', {
-        //     method: 'POST',
-        //     token,
-        // });
-        // if (status === 401 || status === 404) {
-        //     logout();
-        //     return;
-        // }
-        // if (!ok) {
-        //     return;
-        // }
-        // const { stats } = data;
-        // setUsername(stats.username);
-        // setUser({
-        //     id: stats.id,
-        //     username: stats.username,
-        //     stats: {
-        //         pantryItems: stats.pantryItems.length,
-        //         recipes: stats._count.recipes,
-        //         favorites: stats._count.recipeFavorites,
-        //         followers: stats._count.followedBy,
-        //     },
-        // });
-    }, [logout, token]);
+    }, [logout]);
 
     useEffect(() => {
         refreshUser();

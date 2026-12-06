@@ -281,7 +281,7 @@ exports.get_user_stats = asyncHandler(async (req, res, next) => {
         });
 
         if (!stats) {
-            return res.status(404).json({ error: 'User not found.' });
+            return res.status(401).json({ error: 'Account not found.' });
         } else {
             res.json({
                 stats,
@@ -429,8 +429,8 @@ exports.unfollow_user = asyncHandler(async (req, res) => {
 });
 
 exports.edit_profile = [
-    body('name').optional().trim().isLength({ min: 1, max: 50 }).withMessage('Name must be between 1 and 50 characters.').escape(),
-    body('bio').optional().trim().isLength({ max: 500 }).withMessage('Bio must be less than 500 characters').escape(),
+    body('name').optional().trim().isLength({ min: 1, max: 50 }).withMessage('Name must be between 1 and 50 characters.'),
+    body('bio').optional().trim().isLength({ max: 500 }).withMessage('Bio must be less than 500 characters'),
     asyncHandler(async (req, res) => {
         const errors = validationResult(req);
 
@@ -440,12 +440,9 @@ exports.edit_profile = [
                 errors: errors.array(),
             });
         }
-        // const authorizedUser = verifyToken(token);
-        // const currentUser = authorizedUser.user;
         const currentUser = req.user;
         const tokenUserId = req.user.id;
         const { name, bio } = req.body;
-        console.log(req.body.editData);
 
         // Build update data with only provided fields
         const updateData = {};
