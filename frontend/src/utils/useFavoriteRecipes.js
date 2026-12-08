@@ -1,10 +1,41 @@
 import { useState, useEffect } from 'react';
-import { toggleFavoriteRecipe } from './utility';
+// import { toggleFavoriteRecipe } from './utility';
 import { useToast } from '../components/toast/ToastContext';
 import { useAuth } from '../context/AuthContext';
+import { API_URL, apiFetch } from './api';
+
+const toggleFavoriteRecipe = async (recipeId) => {
+    const token = localStorage.getItem('pantryAuthToken');
+
+    try {
+        const response = await fetch(`${API_URL}/recipe/toggle-favorite/${recipeId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${token}`,
+            },
+            mode: 'cors',
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            return {
+                success: true,
+                isFavorited: data.isFavorited,
+                message: data.message,
+            };
+        } else {
+            return { success: false, message: data.message };
+        }
+    } catch (error) {
+        console.error('Error toggling favorite:', error);
+        return { success: false, message: 'An error occured.' };
+    }
+};
 
 export default function useFavoriteRecipe(recipe) {
-    const { showToast } = useToast();
+    const { token, showToast } = useToast();
     const { refreshUser } = useAuth();
     const [isFavorited, setIsFavorited] = useState(!!recipe.isFavorited);
     const [isPending, setIsPending] = useState(false);

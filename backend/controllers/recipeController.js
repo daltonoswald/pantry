@@ -6,6 +6,7 @@ const bcryptjs = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { cloudinary } = require('../config/cloudinary');
 const { recipeCardInclude, toRecipeCard } = require('../helpers/recipeCard');
+const { validate } = require('../middleware/middleware');
 
 exports.new_item = [
     body('title', 'Title must not be empty').trim().isLength({ min: 1, max: 250 }).escape(),
@@ -14,20 +15,20 @@ exports.new_item = [
     body('cookTime', 'cook time must not be empty and must be higher than 0').trim().isLength({ min: 1, max: 250 }).escape(),
     // Checks to see if the ingredient list is an array with at least 1 ingredient
     body('ingredientList').isArray({ min: 1 }).withMessage('At least one ingredient is required'),
+    validate,
     // Goes through each object in the array and checks that it isn't empty (other than notes)
-    body('ingredientList.*.ingredient').notEmpty().withMessage('Ingredient name is required'),
+    body('ingredientList.*.ingredient').trim().notEmpty().withMessage('Ingredient names must not be empty'),
     body('ingredientList.*.ingredientNote'),
     body('ingredientList.*.unit').notEmpty().withMessage('Ingredient unit is required'),
     body('ingredientList.*.unitAmount').notEmpty().withMessage('Ingredient unit amount is required'),
-    body('steps.*').notEmpty().withMessage('Steps must not be empty'),
+    body('steps.*').trim().notEmpty().withMessage('Steps must not be empty'),
+    validate,
     body('tags', 'tags must not be empty').trim().isLength({ min: 1, max: 250 }).escape(),
+    validate,
 
     async (req, res, next) => {
-        const errors = validationResult(req);
-        const currentUser = req.user;
         const tokenUserId = req.user.id;
         const recipeData = req.body;
-        console.log(recipeData);
 
         try {
             const newRecipe = await prisma.recipe.create({

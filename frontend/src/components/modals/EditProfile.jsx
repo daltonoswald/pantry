@@ -1,6 +1,4 @@
 import { useState } from 'react';
-import { updateProfile } from '../../utils/utility';
-import Alert from '../modals/Alert';
 import { useToast } from '../toast/ToastContext';
 import { useAuth } from '../../context/AuthContext';
 import { apiFetch } from '../../utils/api';

@@ -4,7 +4,11 @@ import { capFirst } from '../../utils/utility';
 import usePantryItem from '../../utils/usePantryItem';
 
 export default function PantryItemCard({ item, isOwnProfile, onRemoved }) {
-    const { inPantry, isPending, add, remove } = usePantryItem(item.pantryItem.name, isOwnProfile || item.inMyPantry);
+    const { inPantry, isPending, add, remove } = usePantryItem(
+        item.pantryItem.name,
+        isOwnProfile || item.inMyPantry,
+        isOwnProfile ? item.id : null,
+    );
     const name = capFirst(item.pantryItem.name);
 
     const handleRemove = async () => {

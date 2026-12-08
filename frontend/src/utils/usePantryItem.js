@@ -2,9 +2,9 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../components/toast/ToastContext';
 import useLoginRedirect from './useLoginRedirect';
-import { API_URL } from '../utils/api.js';
+import { API_URL, apiFetch } from '../utils/api.js';
 
-export default function usePantryItem(name, initialInPantry = false) {
+export default function usePantryItem(name, initialInPantry = false, pantryUsersId = null) {
     const { token, isLoggedIn, refreshUser } = useAuth();
     const { showToast } = useToast();
     const goToLogin = useLoginRedirect();
@@ -18,6 +18,7 @@ export default function usePantryItem(name, initialInPantry = false) {
 
     // Returns true if the pantry ended up inthe wanted state
     const request = async (endpoint, wantInPantry) => {
+        const body = !wantInPantry && pantryUsersId ? { pantryUsersToDelete: pantryUsersId } : { item: name };
         if (!isLoggedIn) {
             goToLogin();
             return false;
@@ -29,19 +30,15 @@ export default function usePantryItem(name, initialInPantry = false) {
         setIsPending(true);
 
         try {
-            const response = await fetch(`${API_URL}/pantry/${endpoint}`, {
+            const { ok, status, data } = await apiFetch(`/pantry/${endpoint}`, {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: `Bearer ${token}`,
-                },
-                body: JSON.stringify({ item: name }),
+                token,
+                body,
             });
-            const data = await response.json();
 
             // "already in your pantry" comes back 200, and removing something that's
             // already gone comes back 404. Both leave the pantryh in the state wanted
-            if (response.ok || (!wantInPantry && response.status === 404)) {
+            if (ok || (!wantInPantry && status === 404)) {
                 showToast(data.message);
                 refreshUser();
                 return true;

@@ -1,3 +1,4 @@
+const { validationResult } = require('express-validator');
 const jwt = require('jsonwebtoken');
 const opts = { expiresIn: '7d' };
 const secret = process.env.TOKEN_KEY || TOKEN_KEY;
@@ -16,16 +17,16 @@ const optionalAuth = (req, res, next) => {
             req.user = authorizedUser.user; // Attach user to request
         } catch (error) {
             // Invalid token, continue without user
-            req.user = null
+            req.user = null;
         }
     } else {
         req.user = null;
     }
 
     next();
-}
+};
 
-const requiredAuth = (req,res, next) => {
+const requiredAuth = (req, res, next) => {
     const authHeader = req.headers.authorization;
 
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
@@ -41,4 +42,10 @@ const requiredAuth = (req,res, next) => {
     }
 };
 
-module.exports = { generateToken, verifyToken, optionalAuth, requiredAuth };
+const validate = (req, res, next) => {
+    const errors = validationResult(req);
+    if (errors.isEmpty()) return next();
+    return res.status(400).json({ message: errors.array()[0].msg, errors: errors.array() });
+};
+
+module.exports = { generateToken, verifyToken, optionalAuth, requiredAuth, validate };

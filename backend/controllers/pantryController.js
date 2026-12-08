@@ -4,13 +4,13 @@ const { PrismaClient } = require('@prisma/client');
 const prisma = new PrismaClient();
 const bcryptjs = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const { validate } = require('../middleware/middleware');
 
 exports.new_item = [
     body('item', 'Pantry items must not be empty').trim().isLength({ min: 1, max: 250 }),
+    validate,
 
     async (req, res, next) => {
-        const errors = validationResult(req);
-        const currentUser = req.user;
         const tokenUserId = req.user.id;
         const pantryItemName = req.body.item.toLowerCase();
 

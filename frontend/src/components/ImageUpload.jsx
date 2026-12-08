@@ -1,15 +1,22 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { API_URL } from '../utils/api';
+import { API_URL, apiFetch } from '../utils/api';
+import { useToast } from './toast/ToastContext';
 
 export default function ImageUpload({ onUpload }) {
     const [preview, setPreview] = useState(null);
     const [isUploading, setIsUploading] = useState(false);
     const { token } = useAuth();
+    const { showToast } = useToast();
+
+    useEffect(() => {
+        return () => {
+            if (preview) URL.revokeObjectURL(preview);
+        };
+    }, [preview]);
 
     const handleFileChange = async (e) => {
         const file = e.target.files[0];
-        console.log('HFC', file);
         if (!file) return;
 
         // Show local preview immediately
@@ -18,32 +25,15 @@ export default function ImageUpload({ onUpload }) {
 
         const formData = new FormData();
         formData.append('image', file);
-        console.log(Object.fromEntries(formData));
 
-        try {
-            const response = await fetch(`${API_URL}/recipe/upload-image`, {
-                method: 'POST',
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                },
-                body: formData,
-            });
+        const { ok, data } = await apiFetch('/recipe/upload-image', { method: 'POST', token, body: formData });
 
-            const contentType = response.headers.get('content-type');
-            if (!contentType || !contentType.includes('application/json')) {
-                throw new Error(`Sever error: ${response.status} ${response.statusText}`);
-            }
-
-            const data = await response.json();
-            if (response.ok) {
-                onUpload(data.imageUrl);
-            } else {
-                console.error('Upload failed:', data.error);
-            }
-        } catch (error) {
-            console.error('Error uploading image:', error);
-        } finally {
-            setIsUploading(false);
+        setIsUploading(false);
+        if (ok) {
+            onUpload(data.imageUrl);
+        } else {
+            setPreview(null);
+            showToast(data.message || data.error | 'Image upload failed.', { type: 'error' });
         }
     };
 
@@ -53,7 +43,7 @@ export default function ImageUpload({ onUpload }) {
             <input type='file' accept='image/jpeg, image/png, image/webp' onChange={handleFileChange} />
             {isUploading && <div className='loading-spinner'></div>}
             {preview && !isUploading && (
-                <img src={preview} alt='Recipe image preview' className='new-recipe-image-preview' thumbnail />
+                <img src={preview} alt='Recipe image preview' className='new-recipe-image-preview' />
             )}
         </div>
     );

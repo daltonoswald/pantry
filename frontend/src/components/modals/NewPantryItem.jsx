@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useToast } from '../toast/ToastContext';
 import { useAuth } from '../../context/AuthContext';
-import { API_URL, apiFetch } from '../../utils/api.js';
+import { apiFetch } from '../../utils/api.js';
 
 export default function NewPantryItem({ isOpen, setIsModalOpen, onClose }) {
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -10,18 +10,20 @@ export default function NewPantryItem({ isOpen, setIsModalOpen, onClose }) {
 
     async function handleSubmitPantryItem(e) {
         e.preventDefault();
-        const pantryData = {
-            item: e.target.item.value,
-        };
+        const item = e.target.item.value.trim();
+        if (!item) {
+            showToast('Please enter an item.', { type: 'error' });
+            return;
+        }
+        setIsSubmitting(true);
         const { ok, data } = await apiFetch('/pantry/new-item', {
             method: 'POST',
             token,
-            body: pantryData,
+            body: { item },
         });
 
-        setIsSubmitting(false);
         if (ok) {
-            showToast(data.message || data.error, { type: 'error' });
+            showToast(data.message);
             refreshUser();
             setIsModalOpen(false);
         } else showToast(data.message || data.error, { type: 'error', duration: 5000 });

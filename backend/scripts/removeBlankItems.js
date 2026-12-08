@@ -13,5 +13,5 @@ const prisma = new PrismaClient();
         return;
     }
     const result = await prisma.ingredientMasterList.deleteMany({ where: { id: { in: blanks.map((b) => b.id) } } });
-    console.log(`Delete ${result.count} blank ingredient(s) (andtheirpantry rows).`);
+    console.log(`Delete ${result.count} blank ingredient(s) (and their pantry rows).`);
 })().finally(() => prisma.$disconnect());
