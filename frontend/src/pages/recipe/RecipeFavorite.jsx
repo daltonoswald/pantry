@@ -1,7 +1,7 @@
 import { GoHeart, GoHeartFill } from 'react-icons/go';
 import { useAuth } from '../../context/AuthContext';
 import useLoginRedirect from '../../utils/useLoginRedirect';
-import useFavoriteRecipe from '../../utils/useFavoriteRecipes';
+import useFavoriteRecipe from '../../utils/useFavoriteRecipe';
 
 export default function RecipeFavorite({ recipe, isAuthor }) {
     const { isLoggedIn } = useAuth();

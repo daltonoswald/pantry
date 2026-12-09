@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../components/toast/ToastContext';
 import useLoginRedirect from './useLoginRedirect';
-import { API_URL, apiFetch } from '../utils/api.js';
+import { apiFetch } from '../utils/api.js';
 
 export default function usePantryItem(name, initialInPantry = false, pantryUsersId = null) {
     const { token, isLoggedIn, refreshUser } = useAuth();

@@ -21,6 +21,7 @@ export default function NewPantryItem({ isOpen, setIsModalOpen, onClose }) {
             token,
             body: { item },
         });
+        setIsSubmitting(false);
 
         if (ok) {
             showToast(data.message);

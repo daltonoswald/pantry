@@ -2,7 +2,7 @@ import { MdDelete } from 'react-icons/md';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '../toast/ToastContext';
 import { useAuth } from '../../context/AuthContext';
-import { API_URL, apiFetch } from '../../utils/api.js';
+import { apiFetch } from '../../utils/api.js';
 import { useState } from 'react';
 
 export default function ConfirmDelete({ isDeleteModalOpen, setIsDeleteModalOpen, onClose, recipe }) {

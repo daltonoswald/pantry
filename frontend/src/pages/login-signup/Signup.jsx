@@ -5,7 +5,7 @@ import PageTitle from '../../components/PageTitle';
 import { useToast } from '../../components/toast/ToastContext';
 import { useAuth } from '../../context/AuthContext';
 import { apiFetch } from '../../utils/api.js';
-import doughImg from '../../assets/temp-stock-photos/dough.jpg';
+import doughImg from '../../assets/temp-stock-photos/dough.webp';
 import './login-signup.css';
 
 export default function Signup() {

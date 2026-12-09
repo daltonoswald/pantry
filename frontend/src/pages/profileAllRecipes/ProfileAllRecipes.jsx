@@ -4,7 +4,7 @@ import MediumRecipeCard from '../../components/recipe-cards/MediumRecipeCard';
 import { useParams, Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useEffect, useState } from 'react';
-import { API_URL, apiFetch } from '../../utils/api.js';
+import { apiFetch } from '../../utils/api.js';
 import IsLoadingPage from '../../components/modals/IsLoadingPage.jsx';
 import ErrorPage from '../../components/errorPage/ErrorPage.jsx';
 import './profileAllRecipes.styles.css';
@@ -42,7 +42,6 @@ export default function ProfileAllRecipes() {
                     setError({ status, message: data.error || data.message });
                     // showToast(data.message || data.error, { type: 'error' });
                 } else {
-                    // console.log(data);
                     setAllRecipes(data);
                 }
             } catch (err) {

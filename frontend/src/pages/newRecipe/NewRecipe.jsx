@@ -84,7 +84,10 @@ export default function NewRecipe() {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        const tagList = e.target.tags.value.split(',').map((item) => item.trim());
+        const tagList = e.target.tags.value
+            .split(',')
+            .map((item) => item.trim())
+            .filter(Boolean);
         const form = e.currentTarget;
         setIsSubmitting(true);
 

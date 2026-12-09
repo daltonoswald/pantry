@@ -1,12 +1,12 @@
-import Header from '../../components/header/Header';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useEffect, useState } from 'react';
-import vegetablesImg from '../../assets/temp-stock-photos/vegetables.jpg';
-import './login-signup.css';
-import { useToast } from '../../components/toast/ToastContext';
 import { useAuth } from '../../context/AuthContext';
+import { useToast } from '../../components/toast/ToastContext';
+import { apiFetch } from '../../utils/api.js';
+import Header from '../../components/header/Header';
 import PageTitle from '../../components/PageTitle';
-import { API_URL, apiFetch } from '../../utils/api.js';
+import vegetablesImg from '../../assets/temp-stock-photos/vegetables.webp';
+import './login-signup.css';
 
 export default function Login() {
     const [isSubmitting, setIsSubmitting] = useState(false);

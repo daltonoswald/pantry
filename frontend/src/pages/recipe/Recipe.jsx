@@ -9,7 +9,7 @@ import PageTitle from '../../components/PageTitle';
 import { apiFetch } from '../../utils/api.js';
 import { useAuth } from '../../context/AuthContext';
 import { format } from 'date-fns';
-import kitchenImg from '../../assets/temp-stock-photos/kitchen.jpg';
+import kitchenImg from '../../assets/temp-stock-photos/kitchen.webp';
 import { GoShareAndroid } from 'react-icons/go';
 import { MdDelete, MdModeEdit } from 'react-icons/md';
 import './recipe.styles.css';

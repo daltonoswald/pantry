@@ -1,14 +1,14 @@
 import { Link } from 'react-router-dom';
-import kitchenImg from '../../assets/temp-stock-photos/kitchen.jpg';
+import kitchenImg from '../../assets/temp-stock-photos/kitchen.webp';
 import { GoHeartFill, GoHeart, GoClock } from 'react-icons/go';
 import './recipe-cards.styles.css';
 import useLoginRedirect from '../../utils/useLoginRedirect';
-import useFavoriteRecipe from '../../utils/useFavoriteRecipes';
+import useFavoriteRecipe from '../../utils/useFavoriteRecipe';
 import { useAuth } from '../../context/AuthContext';
 
 export default function LargeRecipeCard({ recipe }) {
     const goToLogin = useLoginRedirect();
-    const { isFavorited, favoriteCount, toggle } = useFavoriteRecipe(recipe);
+    const { isFavorited, favoriteCount, isPending, toggle } = useFavoriteRecipe(recipe);
     const { isLoggedIn } = useAuth();
 
     return (
@@ -27,9 +27,9 @@ export default function LargeRecipeCard({ recipe }) {
                         <div className='large-recipe-favorites'>
                             {isLoggedIn ? (
                                 isFavorited ? (
-                                    <GoHeartFill className='favorited' onClick={toggle} />
+                                    <GoHeartFill className='favorited' onClick={toggle} disabled={isPending} />
                                 ) : (
-                                    <GoHeart className='not-favorited' onClick={toggle} />
+                                    <GoHeart className='not-favorited' onClick={toggle} disabled={isPending} />
                                 )
                             ) : (
                                 <GoHeart className='not-favorited' onClick={goToLogin} />

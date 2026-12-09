@@ -1,10 +1,11 @@
 const asyncHandler = require('express-async-handler');
-const { body, valdiationResult, validationResult } = require('express-validator');
+const { body, validationResult } = require('express-validator');
 const { PrismaClient } = require('@prisma/client');
 const prisma = new PrismaClient();
 const bcryptjs = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { authorize } = require('passport');
+const { validate } = require('../middleware/middleware');
 
 exports.log_in = asyncHandler(async (req, res, next) => {
     const user = await prisma.user.findFirst({
@@ -16,12 +17,12 @@ exports.log_in = asyncHandler(async (req, res, next) => {
         },
     });
     if (!user) {
-        return res.status(404).json({ message: 'Username not found, Username may be case-sensitive.' });
+        return res.status(401).json({ message: 'Incorrect username or password.' });
     }
     try {
         bcryptjs.compare(req.body.password, user.password, (err, isMatch) => {
             if (!isMatch) {
-                return res.status(404).json({ message: 'Incorrect username or password.' });
+                return res.status(401).json({ message: 'Incorrect username or password.' });
             }
 
             const publicUser = { id: user.id, username: user.username };
@@ -38,10 +39,10 @@ exports.log_in = asyncHandler(async (req, res, next) => {
 });
 
 exports.sign_up = [
-    body('name', 'Name must not be empty.').trim().isLength({ min: 1, max: 50 }).escape(),
-    body('username', 'Username must not be empty.').trim().isLength({ min: 1, max: 50 }).escape(),
-    body('email', 'E-mail must not be empty.').trim().isLength({ min: 1, max: 100 }).escape(),
-    body('password', 'Password must be between 8 and 50 characters.').trim().isLength({ min: 8, max: 50 }).escape(),
+    body('name', 'Name must not be empty.').trim().isLength({ min: 1, max: 50 }),
+    body('username', 'Username must not be empty.').trim().isLength({ min: 1, max: 50 }),
+    body('email', 'E-mail must not be empty.').trim().isLength({ min: 1, max: 100 }),
+    body('password', 'Password must be between 8 and 50 characters.').trim().isLength({ min: 8, max: 50 }),
     body('confirm_password', 'The passwords do not match.')
         .trim()
         .custom((value, { req }) => {
@@ -50,7 +51,8 @@ exports.sign_up = [
             }
             return true;
         }),
-    body('bio').trim().escape(),
+    body('bio').trim(),
+    validate,
 
     async (req, res, next) => {
         try {
@@ -75,28 +77,24 @@ exports.sign_up = [
                     },
                 },
             });
-            if (!errors.isEmpty()) {
-                const errorsMessages = errors.array().map((error) => error.msg);
-                return res.json({ message: errorsMessages });
+            if (usernameTaken.length > 0 || emailTaken.length > 0) {
+                return res.status(409).json({ message: 'Username or E-mail is already in use.' });
             } else {
-                if (usernameTaken.length > 0 || emailTaken.length > 0) {
-                    return res.status(409).json({ message: 'Username or E-mail is already in use.' });
-                } else {
-                    await prisma.user.create({
-                        data: {
-                            name: req.body.name,
-                            username: req.body.username,
-                            email: req.body.email,
-                            password: await bcryptjs.hash(req.body.password, 10),
-                            bio: req.body.bio,
-                        },
-                    });
-                    return res.json({ message: 'User successfully created. Please log in.', redirectUrl: '/' });
-                    // res.redirect('/');
-                }
+                await prisma.user.create({
+                    data: {
+                        name: req.body.name,
+                        username: req.body.username,
+                        email: req.body.email,
+                        password: await bcryptjs.hash(req.body.password, 10),
+                        bio: req.body.bio,
+                    },
+                });
+                return res.json({ message: 'User successfully created. Please log in.', redirectUrl: '/' });
+                // res.redirect('/');
             }
-        } catch (err) {
-            console.log(err);
+        } catch (error) {
+            console.log(error);
+            res.status(500).json({ error: 'Internal Server Error.' });
         }
     },
 ];

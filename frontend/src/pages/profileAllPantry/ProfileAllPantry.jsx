@@ -65,7 +65,6 @@ export default function ProfileAllPantry() {
                     setSearchParams({ page: data.totalPages }, { replace: true });
                 } else {
                     setAllPantryItems(data);
-                    console.log(data);
                 }
             } catch (err) {
                 if (err.name !== 'AbortError') console.error(err);

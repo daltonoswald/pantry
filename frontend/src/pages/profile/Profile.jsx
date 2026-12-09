@@ -14,14 +14,12 @@ import { LuChefHat } from 'react-icons/lu';
 import './profile.styles.css';
 
 export default function Profile() {
-    const [message, setMessage] = useState(null);
     const [error, setError] = useState(null);
     const [retryKey, setRetryKey] = useState(0);
     const [isLoading, setIsLoading] = useState(true);
     const [profileData, setProfileData] = useState();
     const [isOwnProfile, setIsOwnProfile] = useState(false);
     const [isFollowing, setIsFollowing] = useState(null);
-    const [followedBy, setFollowedBy] = useState(null);
     const [openEditProfile, setOpenEditProfile] = useState(false);
     const params = useParams();
     const { token } = useAuth();
@@ -50,7 +48,6 @@ export default function Profile() {
                     setProfileData(data.userProfile);
                     setIsOwnProfile(!!data.isOwnProfile);
                     setIsFollowing(data.isFollowing);
-                    setFollowedBy(data.followsYou);
                     setError(null);
                 }
             } catch (err) {
@@ -96,7 +93,7 @@ export default function Profile() {
         );
     }
 
-    if (!isLoading && !message) {
+    if (!isLoading) {
         return (
             <div className='app'>
                 <PageTitle title={`${params.username}'s profile`} />

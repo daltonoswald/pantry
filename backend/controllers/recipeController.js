@@ -9,10 +9,10 @@ const { recipeCardInclude, toRecipeCard } = require('../helpers/recipeCard');
 const { validate } = require('../middleware/middleware');
 
 exports.new_item = [
-    body('title', 'Title must not be empty').trim().isLength({ min: 1, max: 250 }).escape(),
-    body('description', 'Description must not be empty').trim().isLength({ min: 1, max: 250 }).escape(),
-    body('servings', 'servings must not be empty and must be higher than 0').trim().isLength({ min: 1, max: 250 }).escape(),
-    body('cookTime', 'cook time must not be empty and must be higher than 0').trim().isLength({ min: 1, max: 250 }).escape(),
+    body('title', 'Title must not be empty').trim().isLength({ min: 1, max: 250 }),
+    body('description', 'Description must not be empty').trim().isLength({ min: 1, max: 250 }),
+    body('servings', 'servings must not be empty and must be higher than 0').trim().isLength({ min: 1, max: 250 }),
+    body('cookTime', 'cook time must not be empty and must be higher than 0').trim().isLength({ min: 1, max: 250 }),
     // Checks to see if the ingredient list is an array with at least 1 ingredient
     body('ingredientList').isArray({ min: 1 }).withMessage('At least one ingredient is required'),
     validate,
@@ -23,7 +23,8 @@ exports.new_item = [
     body('ingredientList.*.unitAmount').notEmpty().withMessage('Ingredient unit amount is required'),
     body('steps.*').trim().notEmpty().withMessage('Steps must not be empty'),
     validate,
-    body('tags', 'tags must not be empty').trim().isLength({ min: 1, max: 250 }).escape(),
+    // body('tags', 'tags must not be empty').trim().isLength({ min: 1, max: 250 }),
+    body('tags').isArray({ min: 1 }).withMessage('At least one tag is required'),
     validate,
 
     async (req, res, next) => {

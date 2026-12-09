@@ -1,14 +1,14 @@
-import useFavoriteRecipe from '../../../utils/useFavoriteRecipes';
+import useFavoriteRecipe from '../../../utils/useFavoriteRecipe';
 import useLoginRedirect from '../../../utils/useLoginRedirect';
 import { Link } from 'react-router-dom';
 import { FiClock } from 'react-icons/fi';
 import { GoHeart, GoHeartFill } from 'react-icons/go';
-import kitchenImg from '../../../assets/temp-stock-photos/kitchen.jpg';
+import kitchenImg from '../../../assets/temp-stock-photos/kitchen.webp';
 import { useAuth } from '../../../context/AuthContext';
 
 export default function ProfileRecipeCard({ item, isOwnProfile }) {
     const goToLogin = useLoginRedirect();
-    const { isFavorited, favoriteCount, toggle } = useFavoriteRecipe(item);
+    const { isFavorited, favoriteCount, isPending, toggle } = useFavoriteRecipe(item);
     const { isLoggedIn } = useAuth();
 
     return (
@@ -23,9 +23,17 @@ export default function ProfileRecipeCard({ item, isOwnProfile }) {
                     <div className='profile-recipe-favorites'>
                         {isLoggedIn ? (
                             isFavorited ? (
-                                <GoHeartFill className='favorited' onClick={isOwnProfile ? undefined : toggle} />
+                                <GoHeartFill
+                                    className='favorited'
+                                    onClick={isOwnProfile ? undefined : toggle}
+                                    disabled={isPending}
+                                />
                             ) : (
-                                <GoHeart className='not-favorited' onClick={isOwnProfile ? undefined : toggle} />
+                                <GoHeart
+                                    className='not-favorited'
+                                    onClick={isOwnProfile ? undefined : toggle}
+                                    disabled={isPending}
+                                />
                             )
                         ) : (
                             <GoHeart className='not-favorited' onClick={goToLogin} />

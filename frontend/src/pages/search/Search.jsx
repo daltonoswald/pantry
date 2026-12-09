@@ -1,17 +1,18 @@
 import Header from '../../components/header/Header';
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { MdOutlineSearch } from 'react-icons/md';
+import { apiFetch } from '../../utils/api.js';
+import { useAuth } from '../../context/AuthContext';
+
 import SearchIngredientCard from './searchComponents/SearchIngredientCard';
 import SearchUsers from './searchComponents/SearchUsers';
 import SearchTags from './searchComponents/SearchTags';
-import './search.styles.css';
-import { BiSlider } from 'react-icons/bi';
 import MediumRecipeCard from '../../components/recipe-cards/MediumRecipeCard';
-import { useAuth } from '../../context/AuthContext';
 import PageTitle from '../../components/PageTitle';
-import { API_URL, apiFetch } from '../../utils/api.js';
 import IsLoadingPage from '../../components/modals/IsLoadingPage.jsx';
+import { BiSlider } from 'react-icons/bi';
+import { MdOutlineSearch } from 'react-icons/md';
+import './search.styles.css';
 
 export default function Search() {
     const navigate = useNavigate();

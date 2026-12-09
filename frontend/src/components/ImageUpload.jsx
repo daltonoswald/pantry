@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { API_URL, apiFetch } from '../utils/api';
+import { apiFetch } from '../utils/api';
 import { useToast } from './toast/ToastContext';
 
 export default function ImageUpload({ onUpload }) {
@@ -33,7 +33,7 @@ export default function ImageUpload({ onUpload }) {
             onUpload(data.imageUrl);
         } else {
             setPreview(null);
-            showToast(data.message || data.error | 'Image upload failed.', { type: 'error' });
+            showToast(data.message || data.error || 'Image upload failed.', { type: 'error' });
         }
     };
 

@@ -94,7 +94,7 @@ exports.delete_from_pantry = asyncHandler(async (req, res, next) => {
         if (result.count === 0) {
             return res.status(404).json({ message: 'That item was not in your pantry.' });
         }
-        res.status(202).json({ message: `${item} removed from your pantry.`, success: true });
+        res.status(202).json({ message: `Removed from your pantry.`, success: true });
     } catch (err) {
         console.error(err);
         res.status(500).json({ error: 'Could not remove that item.' });
