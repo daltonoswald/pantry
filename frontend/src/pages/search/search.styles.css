@@ -23,7 +23,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    color: black !important;
+    color: black;
     transition-timing-function: cubic-bezier(0, 0, 0.2, 1);
     transition-duration: 150ms;
     font-family: 'Plus Jakarta Sans', sans-serif;
@@ -65,7 +65,7 @@
 }
 
 .search-form option {
-    background-color: var(--background-deeper) !important;
+    background-color: var(--background-deeper);
     border: 1px solid color-mix(in srgb, var(--neutral) 50%, transparent);
     list-style: none;
     padding: 0;
@@ -76,8 +76,8 @@
 
 .search-form-group-submit .submit-button {
     padding: 1.125rem 1.75rem;
-    width: 100% !important;
-    margin: 0 !important;
+    width: 100%;
+    margin: 0;
 }
 
 .search-recipes-container {

@@ -60,9 +60,14 @@
 
 .new-recipe-block > input,
 .new-recipe-block > input:focus {
-    border: none !important;
-    background-color: var(--card) !important;
+    border: none;
+    outline: none;
+    background-color: var(--card);
     text-align: center;
+}
+
+.new-recipe-block:focus-within {
+    border: 2px solid black;
 }
 
 select.form-input,

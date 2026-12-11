@@ -42,7 +42,7 @@
 
 .navbar-brand {
     color: var(--primary);
-    font-family: Noto Serif;
+    font-family: 'Noto Serif', serif;
     font-weight: 700;
     font-size: 1.75rem;
 }

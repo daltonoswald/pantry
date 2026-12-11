@@ -97,18 +97,15 @@
 }
 
 .profile-recipes-header h3 {
-    margin: 0;
-}
-
-.profile-recipes-header h3 {
     font-family: 'Noto Serif';
+    margin: 0;
     padding-bottom: 0.5rem;
     border-bottom: 2px solid var(--primary-ring);
 }
 
 .profile-recipes-header a,
 .profile-pantry-header a {
-    color: var(--primary) !important;
+    color: var(--primary);
     font-family: 'Plus Jakarta Sans', sans-serif;
     font-weight: 600;
     font-size: 0.875rem;
@@ -142,7 +139,7 @@
 }
 
 .profile-recipe-card:hover a {
-    color: var(--primary) !important;
+    color: var(--primary);
 }
 
 .profile-recipe-about {

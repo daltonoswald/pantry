@@ -1,20 +1,16 @@
 /* @import url('https://googleapis.com'); */
 
-@media screen and (max-width: 768px) {
-    :root {
-        --page-padding: 4vh 5vw;
-    }
-}
-
 :root {
     --primary: #c0563e;
     --primary-hover: #a03f28;
+    --primary-dark: #7d2e1c;
     --primary-opaque: rgb(192, 86, 62, 0.9);
     --primary-subtle: #ffdad2;
     --primary-ring: rgb(160 63 40 / 0.2);
 
     --secondary: #76885b;
     --secondary-hover: #53643a;
+    --secondary-dark: #43522e;
     --secondary-subtle: rgb(118 136 91 / 30%);
 
     --tertiary: #e8ded1;
@@ -29,8 +25,9 @@
     --on-surface: rgb(86 66 61 / 0.5);
     --black-subtle: #48494b;
 
+    /* --text: #56423d; */
+    --text: rgb(86 66 61);
     --text-strong: #201b15;
-    --primary-dark: #7d2e1c;
     --secondary-dark: #43522e;
     --shadow-subtle: rgba(86, 66, 61, 0.08);
     --border-shadow: #4d463f3f;
@@ -39,6 +36,12 @@
     --border-warm: rgb(236 224 215);
 
     --page-padding: 4vh 10vw;
+}
+
+@media screen and (max-width: 768px) {
+    :root {
+        --page-padding: 4vh 5vw;
+    }
 }
 
 *,
@@ -69,9 +72,14 @@ a svg {
 
 body {
     margin: 0;
+    background-color: var(--background);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    color: var(--text);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
 }
 
-html,
+/* html,
 body,
 #root,
 .app {
@@ -80,7 +88,7 @@ body,
     color: #56423d;
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
-}
+} */
 
 h1,
 h2,
@@ -146,9 +154,15 @@ p {
     }
 }
 
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
 input,
 textarea {
-    font-family: Noto Serif;
     text-transform: none;
 }
 
@@ -222,7 +236,7 @@ textarea {
     align-items: center;
     gap: 1.5rem;
     padding: 1.5rem;
-    font-family: 'Plus Jakarta Sans';
+    font-family: 'Plus Jakarta Sans', sans-serif;
     font-size: 0.875rem;
     line-height: 1.25rem;
     margin: 1.5rem;
@@ -230,7 +244,7 @@ textarea {
 }
 
 .alert-failure {
-    background-color: rgb(255 218 214);
+    background-color: var(--primary-subtle);
     color: rgb(147 0 10 / 0.8);
 }
 
@@ -247,21 +261,6 @@ textarea {
     font-weight: 700;
 }
 
-/* .profile-pantry-list,
-.profile-recipes-list {
-    height: 25vh;
-    overflow-y: auto;
-    overflow-x: hidden;
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-}
-.profile-pantry-list::-webkit-scrollbar,
-.profile-recipes-list::-webkit-scrollbar {
-    display: none;
-    width: 0;
-    height: 0;
-} */
-
 .card {
     background-color: var(--card);
 }
@@ -276,7 +275,7 @@ textarea {
     line-height: 2rem;
     font-family: 'Noto Serif';
     padding-bottom: 0.5rem;
-    border-bottom: 1px solid var(--border-subtle);
+    border-bottom: 1px solid var(--border-shadow);
     flex-grow: 1;
 }
 

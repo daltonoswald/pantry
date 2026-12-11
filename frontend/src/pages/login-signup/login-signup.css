@@ -42,9 +42,8 @@
 
 .signup-brand,
 .login-brand {
-    color: var(--primary) !important;
-    /* font-family: 'Times New Roman', Times, serif; */
-    font-family: Noto Serif;
+    color: var(--primary);
+    font-family: 'Noto Serif', serif;
     font-weight: 700;
     font-size: 1.75rem;
     text-align: center;
@@ -55,5 +54,9 @@
 }
 
 .sign-up-login-link a {
-    color: var(--primary) !important;
+    color: var(--primary);
+}
+
+.sign-up-login-link a:hover {
+    color: var(--primary-hover);
 }

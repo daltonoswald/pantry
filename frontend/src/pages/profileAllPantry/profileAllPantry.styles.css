@@ -3,7 +3,7 @@
 }
 
 .profile-pantry-title {
-    margin-bottom: 1rem !important;
+    margin-bottom: 1rem;
 }
 
 .profile-pantry-title > a {
@@ -52,6 +52,7 @@
 }
 
 .pantry-item-add {
+    color: var(--secondary);
     display: flex;
     align-items: center;
     background: none;
@@ -59,13 +60,9 @@
     padding: 0;
 }
 
-.pantry-item-add {
+.pantry-item-add:hover {
     cursor: pointer;
     color: var(--secondary-hover);
-}
-
-.pantry-item-add:hover {
-    color: var(--secondary-dark);
 }
 
 .pantry-item-add:disabled {

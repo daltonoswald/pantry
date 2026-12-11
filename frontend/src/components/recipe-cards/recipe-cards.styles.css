@@ -6,7 +6,7 @@
 }
 
 .large-recipe-title {
-    font-family: 'Noto Serif';
+    font-family: 'Noto Serif', serif;
     color: black;
     transition: color 150ms ease-in-out;
 }
