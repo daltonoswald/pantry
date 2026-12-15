@@ -658,13 +658,51 @@ exports.get_recipes_by_user = asyncHandler(async (req, res) => {
 
     res.json({
         user: author,
-        recipes: recipes.map((recipe) => ({
-            ...recipe,
-            isFavorited: recipe.favorites?.length > 0,
-            favorites: undefined,
-        })),
+        // recipes: recipes.map((recipe) => ({
+        //     ...recipe,
+        //     isFavorited: recipe.favorites?.length > 0,
+        //     favorites: undefined,
+        // })),
+        recipes: recipes.map(toRecipeCard),
         total,
         page,
         totalPages: Math.ceil(total / limit),
+    });
+});
+
+exports.get_feed = asyncHandler(async (req, res) => {
+    const currentUser = req.user;
+    const page = Math.min(Math.max(parseInt(req.query.page) || 1, 1), 100000);
+    const limit = Math.min(Math.max(parseInt(req.query.limit) || 8, 1), 24);
+
+    // lets the page tell "not following anyone" apart from "nothing posted yet"
+    const followingCount = await prisma.follows.count({
+        where: { followedById: currentUser.id },
+    });
+    if (followingCount === 0) {
+        return res.json({ recipes: [], total: 0, page: 1, totalPages: 0, followingCount: 0 });
+    }
+
+    const where = {
+        user: { followedBy: { some: { followedById: currentUser.id } } },
+    };
+
+    const [recipes, total] = await Promise.all([
+        prisma.recipe.findMany({
+            where,
+            orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+            skip: (page - 1) * limit,
+            take: limit,
+            include: recipeCardInclude(currentUser),
+        }),
+        prisma.recipe.count({ where }),
+    ]);
+
+    res.json({
+        recipes: recipes.map(toRecipeCard),
+        total,
+        page,
+        totalPages: Math.ceil(total / limit),
+        followingCount,
     });
 });

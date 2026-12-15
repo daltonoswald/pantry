@@ -8,6 +8,7 @@ import { apiFetch } from '../../utils/api.js';
 import IsLoadingPage from '../../components/modals/IsLoadingPage.jsx';
 import ErrorPage from '../../components/errorPage/ErrorPage.jsx';
 import './profileAllPantry.styles.css';
+import Pagination from '../../components/pagination/Pagination.jsx';
 
 const PAGE_SIZE = 16;
 
@@ -135,19 +136,7 @@ export default function ProfileAllPantry() {
                             </div>
                         )}
 
-                        {allPantryItems.totalPages > 1 && (
-                            <nav className='pagination' aria-label='Pagination'>
-                                <button onClick={() => goToPage(page - 1)} disabled={page <= 1}>
-                                    Previous
-                                </button>
-                                <span>
-                                    Page {page} of {allPantryItems.totalPages}
-                                </span>
-                                <button onClick={() => goToPage(page + 1)} disabled={page >= allPantryItems.totalPages}>
-                                    Next
-                                </button>
-                            </nav>
-                        )}
+                        <Pagination page={page} totalPages={allPantryItems.totalPages} onChange={goToPage} />
                     </div>
                 )}
             </div>

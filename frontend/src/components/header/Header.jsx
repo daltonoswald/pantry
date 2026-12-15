@@ -63,6 +63,16 @@ export default function Header() {
                     >
                         Recipes
                     </NavLink>
+                    {isLoggedIn && (
+                        <NavLink
+                            to='/feed'
+                            className={({ isActive, isPending }) =>
+                                `navbar-link ${isPending ? 'pending' : isActive ? 'active' : ''}`
+                            }
+                        >
+                            Feed
+                        </NavLink>
+                    )}
                     <NavLink
                         to='/search'
                         className={({ isActive, isPending }) =>

@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import { apiFetch } from '../../utils/api.js';
 import IsLoadingPage from '../../components/modals/IsLoadingPage.jsx';
 import ErrorPage from '../../components/errorPage/ErrorPage.jsx';
+import Pagination from '../../components/pagination/Pagination.jsx';
 import './profileAllRecipes.styles.css';
 
 const PAGE_SIZE = 8;
@@ -108,19 +109,7 @@ export default function ProfileAllRecipes() {
                             </div>
                         )}
 
-                        {allRecipes.totalPages > 1 && (
-                            <nav className='pagination' aria-label='Pagination'>
-                                <button onClick={() => goToPage(page - 1)} disabled={page <= 1}>
-                                    Previous
-                                </button>
-                                <span>
-                                    Page {page} of {allRecipes.totalPages}
-                                </span>
-                                <button onClick={() => goToPage(page + 1)} disabled={page >= allRecipes.totalPages}>
-                                    Next
-                                </button>
-                            </nav>
-                        )}
+                        <Pagination page={page} totalPages={allRecipes.totalPages} onChange={goToPage} />
                     </div>
                 )}
             </div>

@@ -115,6 +115,7 @@ model Follows {
   followingId  String
 
   @@id([followingId, followedById])
+  @@index([followedById])
 }
 
 model Comment {

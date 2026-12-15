@@ -1,0 +1,31 @@
+.feed-page {
+    padding: var(--page-padding);
+}
+
+.empty-feed-container a {
+    color: var(--primary);
+}
+
+.empty-feed-container a:hover {
+    color: var(--primary-hover);
+}
+
+.empty-feed-container-tl {
+    background-color: var(--secondary-subtle);
+    border-bottom-right-radius: 9999px;
+    width: 4rem;
+    height: 4rem;
+    top: 0px;
+    left: 0px;
+    position: absolute;
+}
+
+.empty-feed-container-br {
+    background-color: var(--secondary-subtle);
+    border-top-left-radius: 9999px;
+    width: 8rem;
+    height: 8rem;
+    bottom: 0px;
+    right: 0px;
+    position: absolute;
+}
