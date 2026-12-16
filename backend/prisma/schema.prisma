@@ -28,6 +28,7 @@ model User {
   comments        Comment[]
   commentLikes    CommentLike[]
   pantryItems     PantryUsers[]
+  feedLastSeenAt DateTime @default(now())
 }
 
 model Recipe {
@@ -46,6 +47,7 @@ model Recipe {
   recipeTags  RecipeTags[]
   comments    Comment[]
   image       String?
+  @@index([userId, createdAt])
 }
 
 model RecipeStep {

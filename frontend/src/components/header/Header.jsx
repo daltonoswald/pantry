@@ -12,7 +12,8 @@ export default function Header() {
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
     const query = searchParams.get('q');
-    const { isLoggedIn, username, logout } = useAuth();
+    const { isLoggedIn, user, username, logout } = useAuth();
+    const newFeed = user?.stats.newFeed ?? 0;
 
     const toggleDropdown = () => setDropdownOpen(!dropdownOpen);
 
@@ -71,6 +72,14 @@ export default function Header() {
                             }
                         >
                             Feed
+                            {newFeed > 0 && (
+                                <span
+                                    className='nav-badge'
+                                    aria-label={`${newFeed >= 10 ? 'More than 9' : newFeed} new recipes`}
+                                >
+                                    {newFeed >= 10 ? '9+' : newFeed}
+                                </span>
+                            )}
                         </NavLink>
                     )}
                     <NavLink

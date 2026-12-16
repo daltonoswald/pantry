@@ -6,6 +6,7 @@ const bcryptjs = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { authorize } = require('passport');
 const { validate } = require('../middleware/middleware');
+const { followedAuthorsWhere } = require('../helpers/feed');
 
 exports.log_in = asyncHandler(async (req, res, next) => {
     const user = await prisma.user.findFirst({
@@ -278,13 +279,22 @@ exports.get_user_stats = asyncHandler(async (req, res, next) => {
             },
         });
 
-        if (!stats) {
-            return res.status(401).json({ error: 'Account not found.' });
-        } else {
-            res.json({
-                stats,
-            });
-        }
+        // if (!stats) {
+        //     return res.status(401).json({ error: 'Account not found.' });
+        // } else {
+        //     res.json({
+        //         stats,
+        //     });
+        // }
+
+        if (!stats) return res.status(401).json({ error: 'Account not found.' });
+        const unseen = await prisma.recipe.findMany({
+            where: { ...followedAuthorsWhere(stats.id), createdAt: { gt: stats.feedLastSeenAt } },
+            select: { id: true },
+            take: 10, // badge only shows "9+"
+        });
+        const { feedLastSeenAt, ...publicStats } = stats;
+        res.json({ stats: { ...publicStats, newFeedCount: unseen.length } });
     } catch (error) {
         console.error('Error fetching user:', error);
         res.status(500).json({ error: 'An error occured while fetching the user.' });

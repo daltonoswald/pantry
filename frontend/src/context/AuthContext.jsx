@@ -52,6 +52,7 @@ export function AuthProvider({ children }) {
                     recipes: stats._count.recipes,
                     favorites: stats._count.recipeFavorites,
                     followers: stats._count.followedBy,
+                    newFeed: stats.newFeedCount,
                 },
             });
         } finally {
@@ -84,6 +85,19 @@ export function AuthProvider({ children }) {
         }),
         [token, username, user, isLoading, login, logout, refreshUser],
     );
+
+    useEffect(() => {
+        if (!token) return;
+        const refresh = () => {
+            if (document.visibilityState === 'visible') refreshUser();
+        };
+        document.addEventListener('visibilitychange', refresh);
+        const timer = setInterval(refresh, 2 * 60 * 1000);
+        return () => {
+            document.removeEventListener('visibilitychange', refresh);
+            clearInterval(timer);
+        };
+    }, [token, refreshUser]);
 
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

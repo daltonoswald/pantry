@@ -7,6 +7,7 @@ const jwt = require('jsonwebtoken');
 const { cloudinary } = require('../config/cloudinary');
 const { recipeCardInclude, toRecipeCard } = require('../helpers/recipeCard');
 const { validate } = require('../middleware/middleware');
+const { followedAuthorsWhere } = require('../helpers/feed');
 
 exports.new_item = [
     body('title', 'Title must not be empty').trim().isLength({ min: 1, max: 250 }),
@@ -675,19 +676,27 @@ exports.get_feed = asyncHandler(async (req, res) => {
     const page = Math.min(Math.max(parseInt(req.query.page) || 1, 1), 100000);
     const limit = Math.min(Math.max(parseInt(req.query.limit) || 8, 1), 24);
 
+    const me = await prisma.user.findUnique({
+        where: { id: currentUser.id },
+        select: { feedLastSeenAt: true },
+    });
+    if (!me) return res.status(401).json({ error: 'Account not found.' });
+
+    // the page may pin the cutoff for the length of a visit
+    const since = new Date(req.query.since);
+    const lastSeenAt = req.query.since && !Number.isNaN(since.getTime()) && since <= new Date() ? since : me.feedLastSeenAt;
+
     // lets the page tell "not following anyone" apart from "nothing posted yet"
     const followingCount = await prisma.follows.count({
         where: { followedById: currentUser.id },
     });
     if (followingCount === 0) {
-        return res.json({ recipes: [], total: 0, page: 1, totalPages: 0, followingCount: 0 });
+        return res.json({ recipes: [], total: 0, page: 1, totalPages: 0, followingCount: 0, newCount: 0, lastSeenAt, latestAt: null });
     }
 
-    const where = {
-        user: { followedBy: { some: { followedById: currentUser.id } } },
-    };
+    const where = followedAuthorsWhere(currentUser.id);
 
-    const [recipes, total] = await Promise.all([
+    const [recipes, total, newCount, latest] = await Promise.all([
         prisma.recipe.findMany({
             where,
             orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
@@ -696,13 +705,32 @@ exports.get_feed = asyncHandler(async (req, res) => {
             include: recipeCardInclude(currentUser),
         }),
         prisma.recipe.count({ where }),
+        prisma.recipe.count({ where: { ...where, createdAt: { gt: lastSeenAt } } }),
+        prisma.recipe.findFirst({ where, orderBy: { createdAt: 'desc' }, select: { createdAt: 'desc' }, select: { createdAt: true } }),
     ]);
 
     res.json({
-        recipes: recipes.map(toRecipeCard),
+        recipes: recipes.map((recipe) => ({ ...toRecipeCard(recipe), isNew: recipe.createdAt > lastSeenAt })),
         total,
         page,
         totalPages: Math.ceil(total / limit),
         followingCount,
+        newCount,
+        lastSeenAt,
+        latestAt: latest?.createdAt ?? null,
     });
+});
+
+exports.mark_feed_seen = asyncHandler(async (req, res) => {
+    const upTo = new Date(req.body.upTo);
+    if (Number.isNaN(upTo.getTime())) {
+        return res.status(400).json({ message: 'A valid "upTo" date is required.' });
+    }
+    const capped = upTo > new Date() ? new Date() : upTo;
+
+    await prisma.user.updateMany({
+        where: { id: req.user.id, feedLastSeenAt: { lt: capped } },
+        data: { feedLastSeenAt: capped },
+    });
+    res.status(204).end();
 });

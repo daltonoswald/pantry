@@ -2,6 +2,35 @@
     padding: var(--page-padding);
 }
 
+.feed-section-title {
+    margin: 1.5rem 0 1rem;
+}
+
+.feed-new-count {
+    margin-left: 0.4rem;
+    padding: 0 0.5rem;
+    border-radius: 999px;
+    background: var(--primary);
+    color: #fff;
+    font-size: 0.8rem;
+}
+
+.feed-divider {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 2.5rem 0 1rem;
+    color: var(--secondary-dark);
+    font-weight: 600;
+}
+
+.feed-divider::before,
+.feed.divider::after {
+    content: '';
+    flex: 1;
+    border-top: 1px solid var(--border-shadow);
+}
+
 .empty-feed-container a {
     color: var(--primary);
 }

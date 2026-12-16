@@ -14,6 +14,7 @@ router.get('/recent', optionalAuth, recipeController.get_recent_recipes);
 router.get('/trending', optionalAuth, recipeController.get_trending_recipes);
 router.get('/by-user/:username', optionalAuth, recipeController.get_recipes_by_user);
 router.get('/feed', requiredAuth, recipeController.get_feed);
+router.post('/feed/seen', requiredAuth, recipeController.mark_feed_seen);
 
 router.post('/delete/:recipeId', requiredAuth, recipeController.delete_recipe);
 // router.post('/favorite/:recipeId', requiredAuth, recipeController.favorite_recipe);
