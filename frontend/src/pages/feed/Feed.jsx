@@ -14,6 +14,16 @@ const PAGE_SIZE = 8;
 const VISIT_MS = 30 * 60 * 1000;
 const CUTOFF_KEY = 'pantryFeedCutoff';
 
+const readCutoff = () => {
+    try {
+        const saved = JSON.parse(sessionStorage.getItem(CUTOFF_KEY));
+        if (saved && Date.now() - saved.storedAt < VISIT_MS) return saved.cutoff;
+    } catch {
+        // ignore a corrupt value
+    }
+    return null;
+};
+
 export default function Feed() {
     const [searchParams, setSearchParams] = useSearchParams();
     const page = Math.max(parseInt(searchParams.get('page')) || 1, 1);
@@ -70,21 +80,11 @@ export default function Feed() {
 
         getFeed();
         return () => controller.abort();
-    }, [page, token, retryKey]);
+    }, [page, token, retryKey, refreshUser]);
 
     const goToPage = (n) => {
         setSearchParams({ page: n });
         window.scrollTo({ top: 0 });
-    };
-
-    const readCutoff = () => {
-        try {
-            const saved = JSON.parse(sessionStorage.getItem(CUTOFF_KEY));
-            if (saved && Date.now() - saved.storedAt < VISIT_MS) return saved.cutoff;
-        } catch {
-            // ignore a corrupt value
-        }
-        return null;
     };
 
     if (isLoading) return <IsLoadingPage />;
@@ -92,7 +92,7 @@ export default function Feed() {
     if (!feed) return null;
 
     const fresh = feed.recipes.filter((recipe) => recipe.isNew);
-    const stale = feed.recipes.filter((recipe) => !recipe.isNew);
+    const earlier = feed.recipes.filter((recipe) => !recipe.isNew);
 
     const renderCards = (list) => (
         <div className='recipe-grid'>
@@ -148,16 +148,16 @@ export default function Feed() {
                     </section>
                 )}
 
-                {fresh.length > 0 && stale.length > 0 && (
+                {fresh.length > 0 && earlier.length > 0 && (
                     <div className='feed-divider' role='separator'>
                         <span>You're all caught up.</span>
                     </div>
                 )}
 
-                {stale.length > 0 && (
+                {earlier.length > 0 && (
                     <section>
                         <h3 className='feed-section-title'>Earlier</h3>
-                        {renderCards(stale)}
+                        {renderCards(earlier)}
                     </section>
                 )}
 

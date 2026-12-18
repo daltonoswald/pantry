@@ -706,7 +706,7 @@ exports.get_feed = asyncHandler(async (req, res) => {
         }),
         prisma.recipe.count({ where }),
         prisma.recipe.count({ where: { ...where, createdAt: { gt: lastSeenAt } } }),
-        prisma.recipe.findFirst({ where, orderBy: { createdAt: 'desc' }, select: { createdAt: 'desc' }, select: { createdAt: true } }),
+        prisma.recipe.findFirst({ where, orderBy: { createdAt: 'desc' }, select: { createdAt: true } }),
     ]);
 
     res.json({

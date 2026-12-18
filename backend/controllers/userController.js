@@ -268,6 +268,7 @@ exports.get_user_stats = asyncHandler(async (req, res, next) => {
                         },
                     },
                 },
+                feedLastSeenAt: true,
                 _count: {
                     select: {
                         recipes: true,
@@ -278,14 +279,6 @@ exports.get_user_stats = asyncHandler(async (req, res, next) => {
                 },
             },
         });
-
-        // if (!stats) {
-        //     return res.status(401).json({ error: 'Account not found.' });
-        // } else {
-        //     res.json({
-        //         stats,
-        //     });
-        // }
 
         if (!stats) return res.status(401).json({ error: 'Account not found.' });
         const unseen = await prisma.recipe.findMany({
