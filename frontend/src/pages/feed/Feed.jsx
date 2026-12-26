@@ -8,21 +8,10 @@ import IsLoadingPage from '../../components/modals/IsLoadingPage';
 import ErrorPage from '../../components/errorPage/ErrorPage';
 import { useAuth } from '../../context/AuthContext';
 import { apiFetch } from '../../utils/api';
+import { readCutoff, writeCutoff } from '../../utils/feedCutoff';
 import './feed.styles.css';
 
 const PAGE_SIZE = 8;
-const VISIT_MS = 30 * 60 * 1000;
-const CUTOFF_KEY = 'pantryFeedCutoff';
-
-const readCutoff = () => {
-    try {
-        const saved = JSON.parse(sessionStorage.getItem(CUTOFF_KEY));
-        if (saved && Date.now() - saved.storedAt < VISIT_MS) return saved.cutoff;
-    } catch {
-        // ignore a corrupt value
-    }
-    return null;
-};
 
 export default function Feed() {
     const [searchParams, setSearchParams] = useSearchParams();
@@ -45,20 +34,15 @@ export default function Feed() {
                 const since = readCutoff();
                 const query = `page=${page}&limit=${PAGE_SIZE}${since ? `&since=${encodeURIComponent(since)}` : ''}`;
                 const { ok, status, data } = await apiFetch(`/recipe/feed?${query}`, {
-                    // const { ok, status, data } = await apiFetch(`/recipe/feed?page=${page}&limit=${PAGE_SIZE}`, {
                     token,
                     signal: controller.signal,
                 });
                 if (!ok) {
                     setError({ status, message: data.error || data.message });
                 } else {
-                    console.log(data);
                     setFeed(data);
                     // pin the cutoff for this visit (the 30 minutes restart on every load)
-                    sessionStorage.setItem(
-                        CUTOFF_KEY,
-                        JSON.stringify({ cutoff: data.lastSeenAt, storedAt: Date.now() }),
-                    );
+                    writeCutoff(data.lastSeenAt);
 
                     // opening the feed clears the badge
                     if (data.newCount > 0 && data.latestAt) {

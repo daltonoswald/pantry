@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { apiFetch } from '../utils/api';
+import { clearCutoff } from '../utils/feedCutoff';
 const AuthContext = createContext(null);
 const TOKEN_KEY = 'pantryAuthToken';
 const USERNAME_KEY = 'pantryUsername';
@@ -13,12 +14,14 @@ export function AuthProvider({ children }) {
     const logout = useCallback(() => {
         localStorage.removeItem(TOKEN_KEY);
         localStorage.removeItem(USERNAME_KEY);
+        clearCutoff();
         setToken(null);
         setUsername(null);
         setUser(null);
     }, []);
 
     const login = useCallback((newToken, newUsername) => {
+        clearCutoff();
         localStorage.setItem(TOKEN_KEY, newToken);
         localStorage.setItem(USERNAME_KEY, newUsername);
         setToken(newToken);
